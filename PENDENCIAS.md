@@ -55,6 +55,7 @@ Prioridades:
 - **Questão:** faltam nome oficial, CNPJ/representação quando aplicável, endereço, contatos, redes, história aprovada, versão final de termos e política de privacidade, instruções de retirada e dados bancários/PIX autorizados. Há rascunhos em `docs/32-TERMOS-DE-USO.md` e `docs/33-POLITICA-DE-PRIVACIDADE.md`; eles não estão aprovados nem publicados.
 - **Recomendação:** diretoria e assessoria jurídica preencherem e aprovarem os documentos, definirem canais de atendimento e configurarem o texto aprovado nas páginas públicas. Separar claramente dado público de configuração financeira restrita. Registrar a versão efetivamente aceita pelo usuário.
 - **Andamento (01/11/2026):** ainda sem CNPJ (em andamento); responde pelo time a presidente em exercício, como pessoa física, o que pode mudar com a eleição. Recomendação registrada em `docs/35` §3: abrir a loja ao público só depois do CNPJ, porque o Decreto 7.962/2013 exigiria o CPF e o endereço da presidente em destaque; confirmar com o contador as vendas sem CNPJ. E-mails: duas contas gratuitas do time (contato e privacidade/segurança), aguardando os endereços criados.
+- **Andamento (04/12/2026):** propostas 0.2 dos termos e da política, com os campos que faltam marcados `[PREENCHER]`, prontas para o advogado em `docs/juridico/` (`DT-113`). Falta o advogado revisar e a diretoria preencher os dados do clube e publicar.
 
 ## 3. Pessoas, acesso e LGPD
 
@@ -92,6 +93,7 @@ Prioridades:
 - **Bloqueia:** produção com dados pessoais
 - **Questão:** faltam inventário de tratamento, base legal por finalidade, prazos, descarte, anonimização, exportação, correção e canal do titular.
 - **Recomendação:** produzir registro de operações de tratamento e matriz de retenção antes do piloto.
+- **Andamento (04/12/2026):** rascunho do registro das operações de tratamento, com bases legais e prazos propostos para o advogado confirmar, em `docs/juridico/07-registro-das-operacoes-de-tratamento.md` (`DT-113`).
 
 ### PEN-012 — Dados sensíveis e saúde
 
@@ -114,6 +116,7 @@ Prioridades:
 - **Questão:** não existe endereço privado, chave de criptografia, escala de severidade, SLA nem equipe de resposta.
 - **Recomendação:** criar canal `security@` ou equivalente, habilitar MFA, definir triagem, escalonamento e comunicação LGPD.
 - **Andamento (01/11/2026):** o responsável optou por e-mail gratuito, sem domínio próprio por enquanto; recomendada uma conta só do time para privacidade e segurança, com duas etapas e acesso da presidente e de um substituto (`docs/35` §3). Aguarda o endereço criado.
+- **Andamento (04/12/2026):** rascunho do procedimento de incidente, com os prazos da Resolução CD/ANPD nº 15/2024 para o advogado confirmar, em `docs/juridico/08-procedimento-de-incidente-de-seguranca.md` (`DT-113`). Ainda faltam o e-mail, quem coordena e a simulação.
 
 ## 4. Esportivo e inscrições
 
@@ -559,6 +562,7 @@ Prioridades:
 - **Recomendação:** assessoria jurídica validar os cenários de produto personalizado, afiliação, contrato e prazos; preservar e informar os direitos legais sem criar renúncia genérica. Até a aprovação, não tratar a redação atual da interface como interpretação jurídica definitiva. Definir versão/data/hash imutável, guardar qual versão foi aceita e apresentar a versão aplicável antes do aceite.
 - **Impacto:** `docs/32-TERMOS-DE-USO.md`, `docs/33-POLITICA-DE-PRIVACIDADE.md`, `apps/web/components/consumer-rights.tsx`, cadastro, checkout e registro de aceite.
 - **Andamento (01/11/2026):** aceite versionado implementado (`DT-089`): cada texto salvo nas configurações vira versão imutável com conteúdo e SHA-256; o cadastro guarda as versões aceitas e recusa versão desatualizada; termos e política mostram a versão em vigor. Falta definir se uma nova versão exige novo aceite de quem já tem conta. **Arrependimento em personalizados revisto em 01/11/2026 (`DT-095`, substitui `DT-093`):** com a jurisprudência dividida, o responsável decidiu que a diretoria pode recusar a desistência de itens personalizados, com motivo registrado e aviso destacado antes da compra; risco aceito, revisão do advogado recomendada. **Novo aceite em versão nova: decidido "sim" em 01/11/2026 e implementado (`DT-094`).** Resta da PEN-071 só a revisão jurídica dos textos finais dos documentos.
+- **Andamento (04/12/2026):** textos finais propostos em `docs/juridico/` (01, 02 e 06), com as perguntas ao advogado sobre personalizados, garantia, afiliação e estorno (`DT-113`).
 
 ### PEN-072 — Fênix animada no Safari e no iPhone
 
@@ -625,6 +629,7 @@ Prioridades:
 - **Questão:** o texto-modelo do termo foi escrito pelo sistema com base na Constituição (art. 5º, X e XXVIII, "a"), no Código Civil (art. 20), no ECA (arts. 17 e 18) e na LGPD (arts. 7º, 8º, 14, 18 e 33), mas não foi revisado por advogado. Precisam de confirmação: a identificação do clube como controlador (ainda sem CNPJ, `PEN-006`); o prazo de 30 dias para retirar conteúdos depois da retirada da autorização; se a autorização dada pelo responsável continua depois dos 18 anos; o pedido de CPF de quem assina no papel; a relação com o ECA Digital (Lei 15.211/2025, `PEN-010`). Também falta decidir se a autorização do elenco público (`DT-044`) e a da foto do time (`DT-081`) passam a depender do termo novo.
 - **Recomendação:** levar o texto de Configurações → Termo de uso de imagem ao advogado do clube e publicar a versão revisada (vira a versão 2; quem assinou a 1 continua com a 1 até assinar de novo). Até lá, usar o termo só como rascunho e transmitir apenas com autorização assinada.
 - **Impacto:** `apps/api/src/modules/image-consent/domain/image-consent-rules.ts` (`DEFAULT_IMAGE_TERM`), `docs/13`, `docs/33`, elenco público.
+- **Andamento (04/12/2026):** proposta da versão 2 do termo, com o que mudou e dez perguntas ao advogado, em `docs/juridico/03-termo-de-autorizacao-de-uso-de-imagem-e-voz.md`; o formulário para imprimir ganhou a assinatura do atleta de 16 ou 17 anos junto com o responsável, a confirmar (`DT-113`).
 
 ### PEN-080 — Comprovante de pagamento com mais de um titular no Drive
 

@@ -2312,3 +2312,28 @@ O botão "Salvar no Drive" (`DT-110`) só cobria documentos gerados pelo sistema
 - comprovante de um pagamento que cobre mensalidades de mais de um atleta (irmãos) fica ligado a um só deles; comprovante do Caixa não tem titular. Pedido de titular nesses casos se resolve pela busca por nome do arquivo (`PEN-080`);
 - pedido de titular sobre a conta (sem atleta) acha as cópias pelo nome do arquivo ou pelo filtro de pessoa via `subjectId`; não há tela que junte, num só lugar, todos os dados de uma pessoa;
 - testes: integração (`drive-documents.int-spec.ts`: termo de imagem em "Documentos de atletas" ligado ao atleta, comprovante de mensalidade em "Comprovantes de pagamento" sem o atleta poder salvar, apagar com motivo, segunda remoção recusada, banco recusando reescrever, salvar de novo depois de apagar, cópia de outra conta só com registro manual).
+
+## DT-113 — Pacote jurídico para revisão e textos jurídicos formatados
+
+- **Estado:** Aceita; implementada em 2026-12-04
+- **Data:** 2026-12-04
+- **Aprovador:** responsável do projeto ("crie os termos de uso, política de privacidade, autorização de uso de imagem e qualquer outro documento faltante [...] deixe tudo preparado para que eu apenas apresente para um advogado revisar"; "se já existir revise e melhore [...] /imprimir/autorizacao-de-imagem, está feia visualmente")
+
+### Contexto
+
+Os termos de uso e a política de privacidade eram rascunhos 0.1 (`docs/32`, `docs/33`) que misturavam o texto ao usuário com notas internas. O termo de imagem (`DT-111`), a declaração do responsável (`DT-092`), as regras do fórum (`DT-108`) e os avisos das telas estavam só no código. Faltavam o registro das operações de tratamento (LGPD, art. 37; `PEN-011`) e o procedimento de incidente (art. 48; `PEN-014`). O site mostrava os textos jurídicos como texto corrido (`white-space: pre-line`), sem títulos, e o formulário do termo de imagem para imprimir não tinha cabeçalho, caixas de marcar nem espaço de assinatura.
+
+### Decisão
+
+- **pacote em `docs/juridico/`:** índice para o advogado (`README.md`) e oito documentos: termos de uso 0.2, política de privacidade 0.2, termo de imagem (proposta da versão 2), declaração do responsável, regras do fórum, avisos curtos das telas, registro das operações de tratamento e procedimento de incidente. Cada um separa o **texto para publicar** das **notas e perguntas para o advogado** e cita as fontes oficiais. `docs/32` e `docs/33` passam a apontar para a pasta; o texto 0.1 fica no histórico do git;
+- **sem inventar regra:** bases legais e prazos não decididos aparecem como `[PROPOSTA]` (sugestão para o advogado) ou `[PREENCHER]`; documentos que dependem de regra de negócio ainda não decidida (contrato de parceria, regras de agendamento, regulamento da afiliação) não foram escritos e estão listados no índice;
+- **arquivo para entregar:** `docs/juridico/Fenix-Volei-documentos-para-revisao-juridica.docx`, gerado dos Markdown, para o advogado comentar e usar o controle de alterações no Word. O gerador ficou fora do repositório para não acrescentar a dependência `docx` ao projeto; os Markdown são a fonte;
+- **formato dos textos jurídicos:** `components/legal-text.tsx` (`lib/legal-text.ts`) mostra "1. Título" sem ponto final como título, "- item" como lista e linha em branco como parágrafo; texto sem essas marcas continua como antes. Usado em `/termos`, `/privacidade`, `/autorizacao-de-imagem`, no termo da área do atleta e no formulário impresso. Os textos do pacote já vêm nesse formato, para colar direto em Configurações;
+- **formulário do termo de imagem:** folha A4 na tela e no papel, com cabeçalho do clube (logo, nome oficial, endereço e e-mail de Configurações), versão e código do termo, campos com rótulo, caixas de SIM/NÃO numa tabela, termo em duas colunas na impressão e assinaturas com linha. Entrou a linha "Assinatura do atleta de 16 ou 17 anos, junto com o responsável" (Código Civil, arts. 4º, I, e 1.634, VII), e a "ciência" ficou para 12 a 15 anos; ambas aguardam confirmação do advogado (`PEN-079`).
+
+### Consequências
+
+- nada muda nos textos publicados no sistema até a diretoria colar as versões aprovadas; o termo de imagem em vigor continua a versão 1 (`DEFAULT_IMAGE_TERM`);
+- a declaração do responsável e os avisos curtos continuam fixos no código: depois da revisão, a mudança é feita no código;
+- se um Markdown do pacote mudar, o .docx precisa ser gerado de novo antes de entregar;
+- testes: `legal-text.spec.tsx` (títulos, subtítulos, listas, parágrafos, item numerado que é frase, texto sem marcas e nível dos títulos).

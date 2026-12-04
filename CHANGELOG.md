@@ -6,6 +6,18 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não publicado]
 
+### Documentos jurídicos para o advogado e termo de imagem para imprimir (2026-12-04)
+
+#### Adicionado
+
+- pacote para revisão jurídica em `docs/juridico/`: índice para o advogado, termos de uso e política de privacidade (propostas 0.2), termo de autorização de uso de imagem e voz (proposta da versão 2), declaração do responsável da conta do atleta menor, regras do fórum, avisos curtos das telas, registro das operações de tratamento (LGPD, art. 37) e procedimento de incidente de segurança (LGPD, art. 48). Cada documento separa o texto para publicar das perguntas ao advogado, com fontes oficiais. Também em um arquivo único do Word, `Fenix-Volei-documentos-para-revisao-juridica.docx`, para comentários e controle de alterações (DT-113).
+
+#### Alterado
+
+- termos, política de privacidade e termo de imagem aparecem no site com títulos, listas e parágrafos, em vez de texto corrido (DT-113).
+- o termo de autorização de uso de imagem para imprimir virou uma folha A4: cabeçalho com a logo, o nome oficial, o endereço e o e-mail do clube, campos com rótulo, caixas de SIM e NÃO, o termo em duas colunas no papel e linhas de assinatura, incluindo a do atleta de 16 ou 17 anos junto com o responsável (DT-113, PEN-079).
+- `docs/32` e `docs/33` apontam para as novas versões em `docs/juridico/`.
+
 ### Autorização de uso de imagem e mais documentos no Drive (2026-12-04)
 
 #### Adicionado
