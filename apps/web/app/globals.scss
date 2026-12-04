@@ -3157,7 +3157,13 @@ details.collapsible {
     margin-top: 0;
   }
 
-  h2,
+  // h2 segue a regra global (Barlow Condensed, docs/12); h3 e h4 ficam em Inter.
+  h2 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+
   h3,
   h4 {
     margin: 1.75rem 0 0.5rem;
@@ -3197,7 +3203,7 @@ details.collapsible {
 // Folha para imprimir e assinar (DT-113): A4 na tela e no papel.
 .print-page {
   --sheet-ink: var(--color-text);
-  --sheet-line: #b9b6c0;
+  --sheet-line: var(--color-border-control);
   --sheet-muted: var(--color-text-muted);
 
   display: grid;
@@ -3205,7 +3211,7 @@ details.collapsible {
   gap: var(--space-4);
   justify-items: center;
   padding: var(--space-6) var(--space-4) var(--space-8);
-  background: #eceaef;
+  background: var(--color-background);
   min-height: 100dvh;
 }
 
@@ -3218,7 +3224,7 @@ details.collapsible {
   width: min(100%, 210mm);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 1px 2px rgb(11 6 19 / 8%);
 
   p {
@@ -3229,9 +3235,9 @@ details.collapsible {
 .form-sheet {
   width: min(100%, 210mm);
   padding: 16mm 16mm 14mm;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--sheet-ink);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   box-shadow:
     0 1px 3px rgb(11 6 19 / 10%),
     0 12px 32px rgb(11 6 19 / 10%);
@@ -3239,14 +3245,12 @@ details.collapsible {
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 
+  // Seções na fonte condensada da marca, em caixa normal (docs/12, Tipografia).
   h2 {
     margin: 0 0 0.6rem;
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-primary-dark);
+    font-size: 1.3rem;
+    line-height: 1.2;
+    color: var(--sheet-ink);
   }
 
   .legal-text {
@@ -3276,7 +3280,7 @@ details.collapsible {
   gap: var(--space-4);
   align-items: center;
   padding-bottom: var(--space-3);
-  border-bottom: 3px solid var(--color-primary);
+  border-bottom: 1px solid var(--sheet-ink);
 }
 
 .form-sheet-club {
@@ -3340,9 +3344,8 @@ details.collapsible {
 }
 
 .form-sheet-label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
   color: var(--sheet-muted);
 }
 
@@ -3396,7 +3399,7 @@ details.collapsible {
 
   thead th {
     padding-top: 0;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--sheet-muted);
     border-bottom: 1px solid var(--sheet-line);
@@ -3429,7 +3432,7 @@ details.collapsible {
 .form-sheet-signature {
   padding-top: 0.35rem;
   border-top: 1px solid var(--sheet-ink);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--sheet-muted);
 
   &:first-child {
@@ -3446,7 +3449,7 @@ details.collapsible {
   margin-top: var(--space-6);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--sheet-muted);
 }
 
@@ -3474,6 +3477,10 @@ details.collapsible {
   .form-sheet-title {
     margin-top: 5mm;
     font-size: 17pt;
+  }
+
+  .form-sheet h2 {
+    font-size: 13pt;
   }
 
   // O termo em duas colunas cabe em menos folhas sem diminuir a letra.

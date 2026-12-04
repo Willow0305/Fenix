@@ -17,6 +17,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - termos, política de privacidade e termo de imagem aparecem no site com títulos, listas e parágrafos, em vez de texto corrido (DT-113).
 - o termo de autorização de uso de imagem para imprimir virou uma folha A4: cabeçalho com a logo, o nome oficial, o endereço e o e-mail do clube, campos com rótulo, caixas de SIM e NÃO, o termo em duas colunas no papel e linhas de assinatura, incluindo a do atleta de 16 ou 17 anos junto com o responsável (DT-113, PEN-079).
 - `docs/32` e `docs/33` apontam para as novas versões em `docs/juridico/`.
+- a folha do termo de imagem segue a identidade visual (`docs/12`): títulos das seções em Barlow Condensed, sem caixa alta e sem vermelho; filete fino preto no cabeçalho, no lugar da borda vermelha grossa; fundo, bordas e cantos com os tokens do site; textos pequenos com pelo menos 0,75rem. Os títulos principais dos textos jurídicos no site também passam a usar a fonte de título.
 
 ### Autorização de uso de imagem e mais documentos no Drive (2026-12-04)
 
