@@ -332,6 +332,39 @@ export default function SettingsPage() {
         )}
       </form>
 
+      <section className="card stack" aria-labelledby="termo-imagem">
+        <h2 id="termo-imagem" className="m-0">
+          Termo de uso de imagem
+        </h2>
+        <p className="muted m-0">
+          Texto que atletas e responsáveis assinam para autorizar fotos, vídeos e transmissões dos
+          jogos. Cada alteração vira uma nova versão.
+        </p>
+        <p className="m-0">
+          <Link href="/admin/configuracoes/autorizacao-de-imagem" className="btn btn-secondary">
+            Abrir o termo
+          </Link>
+        </p>
+      </section>
+
+      {can('drive.save') || can('drive.connect') ? (
+        <section className="card stack" aria-labelledby="google-drive">
+          <h2 id="google-drive" className="m-0">
+            Google Drive
+          </h2>
+          <p className="muted m-0">
+            Conecte a conta Google do clube para guardar no Drive a prestação de contas, os
+            relatórios, os comprovantes e os documentos de atletas e parceiros, com o botão
+            &quot;Salvar no Drive&quot;.
+          </p>
+          <p className="m-0">
+            <Link href="/admin/configuracoes/google-drive" className="btn btn-secondary">
+              Abrir Google Drive
+            </Link>
+          </p>
+        </section>
+      ) : null}
+
       <section className="card stack" aria-labelledby="convites-site">
         <h2 id="convites-site">Convite para jogar</h2>
         {toggleInvite.message ? <Alert kind="success">{toggleInvite.message}</Alert> : null}

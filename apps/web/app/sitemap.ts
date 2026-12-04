@@ -23,10 +23,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/times',
     '/noticias',
     '/eventos',
+    '/ao-vivo',
     '/loja',
     '/parceiros',
     '/contato',
-    '/interesse'
+    '/interesse',
+    '/autorizacao-de-imagem'
   ];
 
   return [

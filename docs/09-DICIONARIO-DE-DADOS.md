@@ -821,6 +821,42 @@ Enums de estados descrevem o vocabulário inicial; transições e responsáveis 
 - Índices/restrições: UK `key`; IX `windowEndsAt`; `CHECK hits >= 0`.
 - Exclusão/auditoria: exclusão física pela limpeza a cada 10 minutos, assim que a janela e o bloqueio vencem.
 
+### `LiveStream` — grupo M
+
+- Finalidade: transmissão ao vivo de jogo pelo YouTube do clube (`DT-109`).
+- Campos O: `title`, `youtubeVideoId` (11 caracteres), `status` (`SCHEDULED`, `LIVE`, `ENDED`).
+- Campos P: `eventId`, `scheduledFor`, `startedAt`, `endedAt`, `announcedAt` (aviso de início enviado), `createdById`, `deletedAt`.
+- FKs: `eventId -> Event` (`SET NULL`); `createdById -> User` (`SET NULL`).
+- Índices/restrições: IX `(status, deletedAt, startedAt)` e `eventId`; UK parcial `live_streams_one_live` (uma `LIVE` não excluída); `CHECK` do formato do código do vídeo e das datas de cada situação.
+- Exclusão/auditoria: soft delete com motivo (não a que está no ar); auditoria `live.*`. Sem dado de quem assiste.
+
+### `GoogleDriveConnection` — grupo A
+
+- Finalidade: conta Google do clube conectada para o Drive (`DT-110`).
+- Campos O: `accountEmail`, `status` (`ACTIVE`, `NEEDS_RECONNECT`, `DISCONNECTED`), `folderIds` (pastas criadas), `connectedAt`.
+- Campos P: `refreshTokenEncrypted` (AES-256-GCM), `connectedById`, `disconnectedById`, `disconnectedAt`.
+- FKs: `connectedById`, `disconnectedById -> User` (`SET NULL`).
+- Índices/restrições: IX `status`; UK parcial `google_drive_connections_one_in_use` (uma não desconectada); `CHECK` token presente se e só se não desconectada.
+- Exclusão/auditoria: não é apagada (histórico dos envios); ao desconectar, o token é apagado e revogado. Auditoria `drive.connected`, `drive.disconnected`, `drive.access_lost`.
+
+### `GoogleDriveUpload` — grupo H
+
+- Finalidade: registro de cada documento salvo no Drive, sem o conteúdo (`DT-110`).
+- Campos O: `connectionId`, `kind` (`ACCOUNTABILITY_REPORT`, `REPORT_CSV`, `FINANCIAL_ATTACHMENT`, `ATHLETE_DOCUMENT`, `PAYMENT_RECEIPT`, `PARTNER_DOCUMENT`), `sourceRef`, `fileName`, `mimeType`, `sizeBytes`, `checksumSha256`, `driveFileId`.
+- Campos P: `webViewLink`, `uploadedById`, `subjectKind` (`ATHLETE`, `USER`, `PARTNER`) e `subjectId` (de quem são os dados, `DT-112`), `removedAt`, `removedById`, `removalReason`, `removalMethod` (`API`, `MANUAL`).
+- FKs: `connectionId -> GoogleDriveConnection` (`RESTRICT`); `uploadedById`, `removedById -> User` (`SET NULL`).
+- Índices/restrições: IX `(connectionId, checksumSha256)`, `(kind, sourceRef)`, `(subjectKind, subjectId)`, `createdAt`; `CHECK sizeBytes > 0`; `CHECK` da remoção (data, motivo e forma juntos) e do titular; gatilhos recusam apagar e reescrever (só a remoção é preenchida, uma vez).
+- Exclusão/auditoria: histórico permanente; auditoria `drive.saved` e `drive.removed`. A cópia no Drive não é alcançada por exclusão ou anonimização no sistema: é apagada pela ação "Apagar do Drive" (`DT-112`).
+
+### `ImageAuthorization` — grupo P
+
+- Finalidade: autorização de uso de imagem e voz de um atleta (`DT-111`).
+- Campos O: `athleteId`, `termVersionId` (versão do termo `IMAGE_AUTHORIZATION`), `signer` (`ATHLETE`, `GUARDIAN`), `method` (`SIGNED_PAPER`, `ONLINE`), `signerName`, `signedOn` (DATE), `allowsSiteAndSocial`, `allowsLiveStreams`, `allowsNameWithImage`.
+- Campos P: `documentId` (termo assinado, documento do atleta `IMAGE_AUTHORIZATION`), `recordedById`, `revokedAt`, `revokedById`, `revokeReason`.
+- FKs: `athleteId -> Athlete`, `termVersionId -> LegalDocumentVersion`, `documentId -> AthleteDocument` (`RESTRICT`); `recordedById`, `revokedById -> User` (`SET NULL`).
+- Índices/restrições: UK `documentId`; UK parcial `image_authorizations_one_active` (uma em vigor por atleta); IX `(athleteId, createdAt)`, `revokedAt`; `CHECK` pelo menos um uso, papel assinado com cópia e aceite pela conta só do próprio atleta, revogação com data e motivo juntos.
+- Exclusão/auditoria: não é apagada nem reescrita (gatilho); retirar ou substituir preenche só a revogação. Auditoria `image_consent.granted`, `image_consent.revoked`, `image_consent.document_read`; versão nova do termo, `image_term.published`.
+
 ## 10. Restrições físicas pendentes de migration
 
 O Prisma expressa PKs, FKs, índices e grande parte das unicidades, mas não todos os `CHECK`, índices parciais ou proteções de imutabilidade. A primeira migration de cada módulo deverá implementar e testar, no mínimo:

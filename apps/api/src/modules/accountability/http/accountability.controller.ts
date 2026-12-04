@@ -39,6 +39,8 @@ import {
 } from '../../../common/http/request-context';
 import { PERMISSIONS } from '../../access/domain/permission-catalog';
 import { RequirePermissions } from '../../auth/http/auth.decorators';
+import { type DriveSaveResult, DriveService } from '../../drive/application/drive.service';
+import { DriveModule } from '../../drive/http/drive.controller';
 import {
   type AccountabilityDetail,
   type AccountabilityPreview,
@@ -97,7 +99,10 @@ class IssueDto extends PeriodDto {
 @ApiBearerAuth()
 @Controller('accountability-reports')
 export class AccountabilityController {
-  constructor(private readonly accountability: AccountabilityService) {}
+  constructor(
+    private readonly accountability: AccountabilityService,
+    private readonly drive: DriveService
+  ) {}
 
   @Post('preview')
   @HttpCode(200)
@@ -165,9 +170,34 @@ export class AccountabilityController {
     res.setHeader('Content-Disposition', `attachment; filename="${file.fileName}"`);
     res.send(file.content);
   }
+
+  /** "Salvar no Drive" (DT-110): o mesmo PDF do download, na pasta "Prestação de contas". */
+  @Post(':id/drive')
+  @HttpCode(200)
+  @RequirePermissions(PERMISSIONS.accountabilityRead, PERMISSIONS.driveSave)
+  async saveToDrive(
+    @CurrentPrincipal() actor: Principal,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @ReqMeta() meta: RequestMeta
+  ): Promise<DriveSaveResult> {
+    const file = await this.accountability.document(id);
+
+    return this.drive.save(
+      actor,
+      {
+        kind: 'ACCOUNTABILITY_REPORT',
+        sourceRef: id,
+        fileName: file.fileName,
+        mimeType: 'application/pdf',
+        content: file.content
+      },
+      meta
+    );
+  }
 }
 
 @Module({
+  imports: [DriveModule],
   controllers: [AccountabilityController],
   providers: [AccountabilityService]
 })

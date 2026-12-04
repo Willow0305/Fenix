@@ -107,6 +107,9 @@ export default async function EventsPage({
         <p className="muted m-0">
           Jogos e eventos do Fênix e do vôlei no Acre e fora dele. Horários de Rio Branco.
         </p>
+        <p className="m-0">
+          <Link href="/ao-vivo">Assista aos jogos ao vivo e às transmissões anteriores</Link>
+        </p>
       </header>
       <TryoutHighlight tryouts={tryouts ?? []} />
       <nav aria-label="Lugar" className="row">

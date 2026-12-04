@@ -7,6 +7,20 @@ export type StorageDriver = 'local' | 's3';
 export type MailDriver = 'outbox' | 'smtp';
 /** `off` desliga o canal; `outbox` grava em arquivo (teste); `cloud` envia pela Meta (DT-048). */
 export type WhatsAppDriver = 'off' | 'outbox' | 'cloud';
+/**
+ * Google Drive do clube (DT-110): `off` desliga; `outbox` simula a conexão e grava os arquivos
+ * numa pasta local (teste); `google` usa a conta Google autorizada pela administração.
+ */
+export type DriveDriver = 'off' | 'outbox' | 'google';
+
+/** Cliente OAuth do Google (tipo "Aplicativo da Web") criado no Google Cloud do clube. */
+export interface GoogleDriveConfig {
+  readonly clientId: string;
+  readonly clientSecret: string;
+  /** Página do painel para onde o Google devolve a pessoa (cadastrada no Google Cloud). */
+  readonly redirectUri: string;
+}
+
 /** PIX automático (DT-071): desligado, simulado (só fora de produção) ou Mercado Pago. */
 export type PixProviderName = 'off' | 'sandbox' | 'mercadopago';
 
@@ -128,6 +142,9 @@ export interface AppConfigValues {
   readonly whatsappCloud: WhatsAppCloudConfig | null;
   readonly pix: PixConfig;
   readonly card: CardConfig;
+  readonly driveDriver: DriveDriver;
+  readonly driveOutboxDir: string;
+  readonly googleDrive: GoogleDriveConfig | null;
   readonly allowLocalAdaptersInProduction: boolean;
   /** Proxies confiáveis para o IP real (`trust proxy` do Express). */
   readonly trustProxy: string;
@@ -277,6 +294,34 @@ function loadCard(env: NodeJS.ProcessEnv, isProduction: boolean): CardConfig {
   };
 }
 
+/** Endereço de retorno do Google: página do painel no próprio site (DT-110). */
+export function driveRedirectUri(webOrigin: string): string {
+  return `${webOrigin.replace(/\/$/, '')}/admin/configuracoes/google-drive`;
+}
+
+function loadGoogleDrive(
+  env: NodeJS.ProcessEnv,
+  isProduction: boolean,
+  webOrigin: string
+): GoogleDriveConfig {
+  const clientId = readString(env, 'GOOGLE_CLIENT_ID', undefined);
+  const redirectUri = readString(env, 'GOOGLE_DRIVE_REDIRECT_URI', driveRedirectUri(webOrigin));
+
+  if (!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(clientId)) {
+    throw new Error('GOOGLE_CLIENT_ID deve terminar em .apps.googleusercontent.com.');
+  }
+
+  if (isProduction && !redirectUri.startsWith('https://')) {
+    throw new Error('GOOGLE_DRIVE_REDIRECT_URI deve usar https em produção.');
+  }
+
+  return {
+    clientId,
+    clientSecret: readString(env, 'GOOGLE_CLIENT_SECRET', undefined),
+    redirectUri
+  };
+}
+
 function loadWhatsAppCloud(env: NodeJS.ProcessEnv): WhatsAppCloudConfig {
   const phoneNumberId = readString(env, 'WHATSAPP_PHONE_NUMBER_ID', undefined);
   const apiVersion = readString(env, 'WHATSAPP_API_VERSION', 'v23.0');
@@ -337,6 +382,12 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfigVa
     throw new Error('WHATSAPP_DRIVER suportado: off, outbox ou cloud.');
   }
 
+  const driveDriver = readString(env, 'DRIVE_DRIVER', isProduction ? 'off' : 'outbox');
+
+  if (driveDriver !== 'off' && driveDriver !== 'outbox' && driveDriver !== 'google') {
+    throw new Error('DRIVE_DRIVER suportado: off, outbox ou google.');
+  }
+
   const smtp = mailDriver === 'smtp' ? loadSmtp(env) : null;
   const whatsappCloud = whatsappDriver === 'cloud' ? loadWhatsAppCloud(env) : null;
   const allowLocalAdaptersInProduction = env['ALLOW_LOCAL_ADAPTERS_IN_PRODUCTION'] === 'true';
@@ -349,13 +400,16 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfigVa
     );
   }
 
-  // Arquivos ainda só têm adaptador local; e-mail e WhatsApp em arquivo não entregam nada.
+  // Arquivos ainda só têm adaptador local; e-mail, WhatsApp e Drive em arquivo não entregam nada.
   const usesLocalAdapter =
-    storageDriver === 'local' || mailDriver === 'outbox' || whatsappDriver === 'outbox';
+    storageDriver === 'local' ||
+    mailDriver === 'outbox' ||
+    whatsappDriver === 'outbox' ||
+    driveDriver === 'outbox';
 
   if (isProduction && usesLocalAdapter && !allowLocalAdaptersInProduction) {
     throw new Error(
-      'Adaptadores locais de arquivo, e-mail ou WhatsApp não são permitidos em produção sem ALLOW_LOCAL_ADAPTERS_IN_PRODUCTION=true.'
+      'Adaptadores locais de arquivo, e-mail, WhatsApp ou Drive não são permitidos em produção sem ALLOW_LOCAL_ADAPTERS_IN_PRODUCTION=true.'
     );
   }
 
@@ -381,6 +435,9 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfigVa
     whatsappCloud,
     pix: loadPix(env, isProduction),
     card: loadCard(env, isProduction),
+    driveDriver,
+    driveOutboxDir: readString(env, 'DRIVE_OUTBOX_DIR', 'var/drive-outbox'),
+    googleDrive: driveDriver === 'google' ? loadGoogleDrive(env, isProduction, webOrigin) : null,
     siteRevalidate: env['SITE_REVALIDATE_SECRET']
       ? {
           url: `${readString(env, 'WEB_INTERNAL_URL', 'http://127.0.0.1:3000')}/api/site-revalidate`,

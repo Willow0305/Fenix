@@ -1,5 +1,6 @@
 'use client';
 
+import { MyImageAuthorization } from '../../../../components/my-image-authorization';
 import { Alert, Loading, PageHeader } from '../../../../components/ui';
 import { formatDate, formatPhoneDisplay } from '../../../../lib/format';
 import { ATHLETE_STATUS, type AthleteDetail, GENDER } from '../../../../lib/sports-types';
@@ -79,6 +80,7 @@ export default function MyAthletePage() {
           </ul>
         )}
       </section>
+      <MyImageAuthorization />
     </>
   );
 }

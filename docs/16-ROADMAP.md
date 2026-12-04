@@ -275,6 +275,9 @@ Produção com dados reais continua condicionada às pendências P0 jurídicas e
 
 - pedidos do comprador do site, aprovados em 2026-11-09: seletivas abertas em destaque em Eventos (`DT-099`), cartão pelo site só com conta confirmada (`DT-100`), carteirinha de atleta suspensa por mensalidade atrasada (`DT-101`), cargo na diretoria (`DT-102`) e prestação de contas em PDF (`DT-103`).
 
+- pedidos do responsável, aprovados em 2026-12-03: transmissão ao vivo de jogos pelo YouTube na página "Ao vivo" (`DT-109`) e Google Drive do clube com o botão "Salvar no Drive" para prestação de contas, relatórios e comprovantes do Caixa (`DT-110`);
+- pedidos do responsável, aprovados em 2026-12-04: termo de autorização de uso de imagem e voz, para menores e maiores de idade (`DT-111`), e mais documentos no Drive com remoção da cópia a pedido do titular (`DT-112`, `PEN-077`).
+
 **Regra:** onde a regra de negócio não estiver definida, adota-se a recomendação registrada e a dúvida vai para `PENDENCIAS.md`, como em todo o projeto.
 
 ## Gates obrigatórios de cada fase

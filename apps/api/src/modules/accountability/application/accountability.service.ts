@@ -519,12 +519,8 @@ export class AccountabilityService {
     };
   }
 
-  /** PDF a partir do retrato congelado; cada download fica na auditoria. */
-  async pdf(
-    actor: Principal,
-    id: string,
-    meta: RequestMeta
-  ): Promise<{ fileName: string; content: Buffer }> {
+  /** PDF a partir do retrato congelado, conferido contra o hash; sem registrar download. */
+  async document(id: string): Promise<{ fileName: string; content: Buffer }> {
     const report = await this.get(id);
 
     // O retrato guardado precisa ser exatamente o emitido.
@@ -535,7 +531,20 @@ export class AccountabilityService {
       );
     }
 
-    const content = await renderAccountabilityPdf(report.snapshot, report.contentHash);
+    return {
+      fileName: accountabilityFileName(report.snapshot),
+      content: await renderAccountabilityPdf(report.snapshot, report.contentHash)
+    };
+  }
+
+  /** PDF a partir do retrato congelado; cada download fica na auditoria. */
+  async pdf(
+    actor: Principal,
+    id: string,
+    meta: RequestMeta
+  ): Promise<{ fileName: string; content: Buffer }> {
+    const report = await this.get(id);
+    const file = await this.document(id);
 
     await this.audit.record({
       actorUserId: actor.userId,
@@ -546,7 +555,7 @@ export class AccountabilityService {
       meta
     });
 
-    return { fileName: accountabilityFileName(report.snapshot), content };
+    return file;
   }
 
   /** Confere um código impresso: qual documento é, e se é a versão em vigor. */

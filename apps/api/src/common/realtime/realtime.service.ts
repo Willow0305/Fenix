@@ -15,8 +15,8 @@ export interface RealtimeEvent {
   readonly origin?: string;
 }
 
-/** Assuntos das páginas públicas que se atualizam sozinhas (DT-051). */
-export const PUBLIC_TOPICS = ['store', 'tryouts'] as const;
+/** Assuntos das páginas públicas que se atualizam sozinhas (DT-051; `live`, DT-109). */
+export const PUBLIC_TOPICS = ['store', 'tryouts', 'live'] as const;
 export type PublicTopic = (typeof PUBLIC_TOPICS)[number];
 
 /** Destino: pessoas escolhidas ou quem tem uma permissão. */

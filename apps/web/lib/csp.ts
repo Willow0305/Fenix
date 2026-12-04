@@ -15,15 +15,22 @@ const MERCADO_PAGO = [
   'https://*.mercadolivre.com'
 ].join(' ');
 
+/**
+ * Transmissão ao vivo (DT-109): só o player do YouTube sem cookies (`youtube-nocookie`) em
+ * iframe e as miniaturas das gravações. Nenhum script do YouTube roda na nossa página.
+ */
+const YOUTUBE_PLAYER = 'https://www.youtube-nocookie.com';
+const YOUTUBE_THUMBNAILS = 'https://i.ytimg.com';
+
 export function contentSecurityPolicy(nonce: string, isProduction: boolean): string {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isProduction ? '' : " 'unsafe-eval'"}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' blob: data: https://*.mlstatic.com ${MERCADO_PAGO}`,
+    `img-src 'self' blob: data: https://*.mlstatic.com ${MERCADO_PAGO} ${YOUTUBE_THUMBNAILS}`,
     "font-src 'self' data:",
     `connect-src 'self' https://api.mercadopago.com ${MERCADO_PAGO} https://*.mlstatic.com${isProduction ? '' : ' ws:'}`,
-    `frame-src ${MERCADO_PAGO}`,
+    `frame-src ${MERCADO_PAGO} ${YOUTUBE_PLAYER}`,
     // Service worker do app instalável (DT-059): só do próprio site.
     "worker-src 'self'",
     "manifest-src 'self'",

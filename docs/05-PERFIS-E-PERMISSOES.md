@@ -82,15 +82,15 @@ Os códigos são uma proposta técnica provisória; nomes definitivos devem coin
 | Domínio | Permissões mínimas |
 |---|---|
 | Usuários | `users.read`, `users.create`, `users.update`, `roles.assign`, `permissions.manage`, `sessions.revoke` |
-| Atletas | `athletes.read`, `athletes.create`, `athletes.update`, `athletes.status.change`, `teams.assign` |
+| Atletas | `athletes.read`, `athletes.create`, `athletes.update` (inclui registrar e retirar a autorização de uso de imagem, com `files.upload` para o termo assinado, `DT-111`), `athletes.status.change`, `teams.assign` |
 | Inscrições | `registrations.read`, `registrations.review`, `registrations.intake.manage` (abrir e fechar os contatos de "Quero jogar no Fênix", `DT-107`), `tryouts.manage` |
 | Mensalidades | `fees.read`, `fees.generate`, `payments.record`, `payments.confirm`, `payments.correct` |
 | Caixa | `finance.read`, `transactions.create`, `transactions.confirm`, `transactions.cancel`, `refunds.create`, `cash.reconcile`, `cash.close`, `cash.reopen` |
 | Arquivos | `files.upload`, `files.read.restricted`, `files.delete.logical` |
 | Loja | `products.manage`, `inventory.adjust`, `orders.read`, `orders.status.change`, `campaigns.manage`, `coupons.manage` (DT-045), `delivery.manage` (DT-075), `reviews.moderate` (moderar avaliações, DT-081) |
 | Parceiros | `partners.manage`, `partner.documents.read`, `services.manage`, `appointments.manage`, `settlements.manage` |
-| Comunicação | `forum.publish`, `forum.moderate` (inclui advertir, suspender e liberar no fórum e editar as regras, `DT-108`), `forum.members.access` (área de membros do fórum; papel atleta e diretoria), `news.manage`, `events.manage`, `notifications.send` |
-| Configuração | `settings.public.manage`, `settings.financial.manage`, `logos.manage` |
+| Comunicação | `forum.publish`, `forum.moderate` (inclui advertir, suspender e liberar no fórum e editar as regras, `DT-108`), `forum.members.access` (área de membros do fórum; papel atleta e diretoria), `news.manage`, `events.manage`, `live.manage` (transmissões ao vivo, `DT-109`), `notifications.send` |
+| Configuração | `settings.public.manage`, `settings.financial.manage`, `logos.manage`, `drive.connect` (conectar a conta Google do clube; só administrador, `DT-110`), `drive.save` (botão "Salvar no Drive", com a permissão do próprio documento, ; a lista de documentos salvos e "Apagar do Drive" a pedido do titular exigem também `files.read.restricted`, `DT-110`, `DT-112`); `settings.public.manage` também publica nova versão do termo de uso de imagem (`DT-111`) |
 | Governança | `reports.export`, `audit.read`, `privacy.requests.manage` |
 
 ## Restrições contextuais obrigatórias

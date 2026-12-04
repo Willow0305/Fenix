@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '../../components/site-footer';
 import { SiteHeader } from '../../components/site-header';
 import { WhatsAppButton } from '../../components/whatsapp-button';
-import { getPublicTeam } from '../../lib/server-api';
+import type { LivePage } from '../../lib/live-types';
+import { getPublicTeam, serverGet } from '../../lib/server-api';
 
 /** Imagem ao compartilhar links do site: capa ou brasão enviados no painel (R-12). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SiteLayout({ children }: { readonly children: ReactNode }) {
-  const team = await getPublicTeam();
+  const [team, live] = await Promise.all([
+    getPublicTeam(),
+    serverGet<LivePage>('/public/live-streams', 30)
+  ]);
   const logo = team.brandAssets.OFFICIAL;
 
   return (
@@ -33,6 +37,7 @@ export default async function SiteLayout({ children }: { readonly children: Reac
         teamName={team.teamName}
         logoUrl={logo?.url}
         logoAlt={logo?.altText ?? undefined}
+        liveNow={Boolean(live?.live)}
       />
       <main id="conteudo">{children}</main>
       <SiteFooter team={team} />

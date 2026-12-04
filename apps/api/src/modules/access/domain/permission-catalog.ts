@@ -65,11 +65,14 @@ export const PERMISSIONS = {
   forumMembersAccess: 'forum.members.access',
   newsManage: 'news.manage',
   eventsManage: 'events.manage',
+  liveManage: 'live.manage',
   notificationsSend: 'notifications.send',
 
   settingsPublicManage: 'settings.public.manage',
   settingsFinancialManage: 'settings.financial.manage',
   logosManage: 'logos.manage',
+  driveConnect: 'drive.connect',
+  driveSave: 'drive.save',
   cardsRead: 'cards.read',
   cardsManage: 'cards.manage',
   benefitsManage: 'benefits.manage',
@@ -141,10 +144,13 @@ export const PERMISSION_LABELS: Record<PermissionCode, string> = {
   'forum.members.access': 'Acessar a área de membros do fórum',
   'news.manage': 'Gerenciar notícias',
   'events.manage': 'Gerenciar eventos e partidas',
+  'live.manage': 'Gerenciar transmissões ao vivo',
   'notifications.send': 'Enviar notificações',
   'settings.public.manage': 'Editar dados públicos do time',
   'settings.financial.manage': 'Editar PIX e dados bancários',
   'logos.manage': 'Gerenciar logos',
+  'drive.connect': 'Conectar e desconectar a conta Google do clube (Drive)',
+  'drive.save': 'Salvar documentos no Google Drive do clube',
   'cards.read': 'Conferir carteirinhas',
   'cards.manage': 'Gerenciar carteirinhas',
   'benefits.manage': 'Gerenciar benefícios de parceiros',
@@ -173,6 +179,8 @@ const GOVERNANCE_ONLY: ReadonlySet<PermissionCode> = new Set<PermissionCode>([
   'sessions.revoke',
   'settings.public.manage',
   'settings.financial.manage',
+  // Escolhe para qual conta Google os documentos do clube vão (DT-110).
+  'drive.connect',
   'audit.read',
   'privacy.requests.manage'
 ]);
@@ -258,8 +266,8 @@ export const PERMISSION_AREAS: readonly {
       'benefits.'
     ]
   },
-  { name: 'Comunicação', prefixes: ['news.', 'events.', 'forum.', 'notifications.'] },
-  { name: 'Configurações e arquivos', prefixes: ['settings.', 'logos.', 'files.'] },
+  { name: 'Comunicação', prefixes: ['news.', 'events.', 'live.', 'forum.', 'notifications.'] },
+  { name: 'Configurações e arquivos', prefixes: ['settings.', 'logos.', 'files.', 'drive.'] },
   {
     name: 'Painel, relatórios e privacidade',
     prefixes: ['dashboard.', 'reports.', 'audit.', 'privacy.']

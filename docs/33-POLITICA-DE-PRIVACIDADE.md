@@ -99,6 +99,14 @@ só aparece no elenco com autorização do responsável registrada pela diretori
 ser retirada a qualquer momento. A base legal e a forma de documentar essa divulgação
 devem ser revisadas.
 
+Fotos, vídeos e transmissões dos jogos só devem mostrar atletas que assinaram o **termo de
+autorização de uso de imagem e voz**, publicado em `/autorizacao-de-imagem`. Ele traz três
+usos que a pessoa marca um a um (site e redes sociais; transmissões e gravações no YouTube;
+nome junto da imagem). Para menores de 18 anos, quem assina é o pai, a mãe ou o responsável
+legal; o atleta maior de idade também pode autorizar e retirar na própria conta. A
+autorização é gratuita, pode ser retirada a qualquer momento e não é condição para treinar
+ou jogar (`DT-111`; texto em revisão jurídica, `PEN-079`).
+
 ## 5. Compartilhamento e operadores
 
 O Fênix não vende cadastro pessoal nem usa a contagem de leitura documentada para
@@ -108,6 +116,12 @@ descreve categorias possíveis; a lista nominal de fornecedores e a localizaçã
 dependem da configuração de produção e devem ser publicadas antes da ativação:
 
 - hospedagem, banco de dados, armazenamento de arquivos, backup e observabilidade;
+- Google, como operador, quando a diretoria usa: o **YouTube** para transmitir os jogos e
+  guardar as gravações (o site mostra o player do YouTube sem cookies até a pessoa dar o
+  play) e o **Google Drive** do clube para guardar cópias de documentos (prestação de
+  contas, relatórios, comprovantes, documentos de atletas e de parceiros). O Google guarda
+  esses dados também fora do Brasil, o que é transferência internacional (LGPD, art. 33);
+  a cópia no Drive pode ser apagada a pedido do titular;
 - envio de e-mail e WhatsApp, somente quando os respectivos provedores estiverem
   configurados e conforme as preferências aplicáveis;
 - intermediador de pagamentos, como Mercado Pago, quando habilitado; no checkout com

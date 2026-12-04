@@ -47,3 +47,11 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
 }
 
 export type PrismaTx = Parameters<Parameters<PrismaService['$transaction']>[0]>[0];
+
+/**
+ * Limites das transações que sincronizam os catálogos (permissões e plano financeiro) ao
+ * subir a API, no `db:seed` e nos testes. O padrão do Prisma (5 s) ficava curto com o
+ * catálogo crescendo e a máquina ocupada; estourar fazia a diretoria perder permissões
+ * novas até o próximo início.
+ */
+export const CATALOG_SYNC_TRANSACTION = { maxWait: 10_000, timeout: 30_000 } as const;

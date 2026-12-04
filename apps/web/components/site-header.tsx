@@ -33,11 +33,14 @@ export const PUBLIC_NAV: readonly NavItem[] = [
 export function SiteHeader({
   teamName,
   logoUrl,
-  logoAlt
+  logoAlt,
+  liveNow = false
 }: {
   readonly teamName: string;
   readonly logoUrl?: string | undefined;
   readonly logoAlt?: string | undefined;
+  /** Há transmissão no ar (DT-109): mostra "Ao vivo" no menu. */
+  readonly liveNow?: boolean;
 }) {
   const { status, profile, can } = useAuth();
   const { cart } = useCart();
@@ -92,6 +95,19 @@ export function SiteHeader({
                 </Link>
               </li>
             ))}
+            {liveNow ? (
+              <li>
+                <Link
+                  href="/ao-vivo"
+                  className={styles.live}
+                  aria-current={pathname === '/ao-vivo' ? 'page' : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  <span className={styles.liveDot} aria-hidden="true" />
+                  Ao vivo
+                </Link>
+              </li>
+            ) : null}
           </ul>
           <div className={styles.account}>
             {status === 'authenticated' && profile ? (

@@ -23,6 +23,7 @@ import { ContentController } from './http/content.controller';
     ForumSanctionsService,
     AnnouncementsService,
     ContentAlertsService
-  ]
+  ],
+  exports: [ContentAlertsService]
 })
 export class ContentModule {}

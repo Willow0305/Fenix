@@ -31,6 +31,7 @@ describe('categoryOf', () => {
     ['forum.reply', 'COMMUNITY'],
     ['content.news', 'NEWS'],
     ['content.event', 'EVENTS'],
+    ['content.live', 'EVENTS'],
     ['content.forum_topic', 'FORUM_TOPICS'],
     ['privacy.request.answered', 'ACCOUNT'],
     ['tipo.desconhecido', 'ACCOUNT']

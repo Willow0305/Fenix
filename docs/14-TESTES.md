@@ -49,6 +49,8 @@ Demonstrar que requisitos, regras, permissões, transições e atributos de qual
 | Integração (API) | `npm run test:integration` | fluxos HTTP reais contra PostgreSQL, uma suíte por fase (`apps/api/test/phase*.int-spec.ts`) | banco exclusivo `<banco>_test`, recriado a cada execução (DT-038) |
 | Smoke | `npm run smoke` | web, health, Swagger e OpenAPI | build |
 
+As suítes de integração rodam uma de cada vez (o banco `_test` é compartilhado), num único processo do Jest que é reiniciado quando passa de 1 GB de memória (`--maxWorkers=1 --workerIdleMemoryLimit=1024MB`). Com `--runInBand`, o processo único acumulava memória a cada suíte e estourava o limite de 2 GB do Node antes do fim.
+
 A suíte de integração cobre, para cada domínio, caso autorizado, sem autenticação, sem permissão, recurso de outro titular, estados inválidos e auditoria, além de concorrência real em pagamentos e estoque. Ela também roda no CI após aplicar as migrations. Os dados criados usam e-mails e nomes fictícios aleatórios.
 
 ## Gate de cada fase

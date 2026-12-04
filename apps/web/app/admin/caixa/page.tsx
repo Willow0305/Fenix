@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { AccountSelect, CategorySelect } from '../../../components/finance-pickers';
+import { SaveToDrive } from '../../../components/save-to-drive';
 import { TransactionForm, TransferForm } from '../../../components/transaction-forms';
 import {
   Alert,
@@ -357,18 +358,27 @@ export default function CashPage() {
                           </button>
                         ) : null}
                         {t.attachments.map((a) => (
-                          <button
-                            key={a.id}
-                            type="button"
-                            className="btn btn-link"
-                            onClick={() =>
-                              void openProtectedFile(
-                                `/finance/transactions/${t.id}/attachments/${a.id}`
-                              )
-                            }
-                          >
-                            Comprovante
-                          </button>
+                          <Fragment key={a.id}>
+                            <button
+                              type="button"
+                              className="btn btn-link"
+                              onClick={() =>
+                                void openProtectedFile(
+                                  `/finance/transactions/${t.id}/attachments/${a.id}`
+                                )
+                              }
+                            >
+                              Comprovante
+                            </button>
+                            {/* Na pasta "Comprovantes do Caixa" do Drive do clube (DT-110). */}
+                            {can('files.read.restricted') ? (
+                              <SaveToDrive
+                                path={`/finance/transactions/${t.id}/attachments/${a.id}/drive`}
+                                label="Comprovante no Drive"
+                                size="sm"
+                              />
+                            ) : null}
+                          </Fragment>
                         ))}
                         {can('transactions.create', 'files.upload') ? (
                           <label className="btn btn-link cursor-pointer">

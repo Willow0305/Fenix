@@ -19,6 +19,16 @@ describe('contentSecurityPolicy', () => {
     expect(policy).not.toContain('frame-src *');
   });
 
+  it('libera só o player sem cookies do YouTube e as miniaturas (DT-109)', () => {
+    const policy = contentSecurityPolicy('abc123', true);
+    const frames = /frame-src ([^;]*)/.exec(policy)?.[1] ?? '';
+
+    expect(frames).toContain('https://www.youtube-nocookie.com');
+    expect(frames).not.toMatch(/https:\/\/(www\.)?youtube\.com/);
+    expect(policy).toMatch(/img-src [^;]*https:\/\/i\.ytimg\.com/);
+    expect(policy).not.toMatch(/script-src[^;]*youtube/);
+  });
+
   it('em desenvolvimento libera eval e websocket do recarregamento', () => {
     const policy = contentSecurityPolicy('abc123', false);
 

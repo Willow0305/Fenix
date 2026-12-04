@@ -136,6 +136,32 @@ export class ContentAlertsService implements OnModuleInit {
     });
   }
 
+  /**
+   * Transmissão que entrou no ar (DT-109): vai para quem ligou avisos de "Eventos e jogos".
+   * Uma vez só por transmissão (`announcedAt`).
+   */
+  async liveStream(id: string): Promise<number> {
+    return this.safely(async () => {
+      const row = await this.prisma.liveStream.findFirst({
+        where: { id, deletedAt: null, status: 'LIVE' },
+        select: { title: true }
+      });
+
+      if (row === null || !(await this.claim('live', id))) {
+        return 0;
+      }
+
+      return this.fanOut('EVENTS', (userId) => ({
+        userId,
+        type: 'content.live',
+        title: `Ao vivo agora: ${row.title}`,
+        message: 'O Fênix está transmitindo. Toque para assistir.',
+        link: '/ao-vivo',
+        deduplicationKey: `content-live:${id}:${userId}`
+      }));
+    });
+  }
+
   /** Tópico novo em categoria pública; o autor não é avisado do próprio tópico. */
   async forumTopic(id: string): Promise<number> {
     return this.safely(async () => {
@@ -164,13 +190,15 @@ export class ContentAlertsService implements OnModuleInit {
   }
 
   /** Marca o conteúdo como anunciado; só uma chamada consegue (corrida entre instâncias). */
-  private async claim(kind: 'news' | 'event', id: string): Promise<boolean> {
+  private async claim(kind: 'news' | 'event' | 'live', id: string): Promise<boolean> {
     const where = { id, announcedAt: null };
     const data = { announcedAt: new Date() };
     const { count } =
       kind === 'news'
         ? await this.prisma.news.updateMany({ where, data })
-        : await this.prisma.event.updateMany({ where, data });
+        : kind === 'event'
+          ? await this.prisma.event.updateMany({ where, data })
+          : await this.prisma.liveStream.updateMany({ where, data });
 
     return count === 1;
   }

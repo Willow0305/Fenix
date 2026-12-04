@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { DriveModule } from '../drive/http/drive.controller';
 import { FinanceModule } from '../finance/finance.module';
 import { SettingsModule } from '../settings/settings.module';
 import { ReviewsService } from './application/reviews.service';
@@ -18,7 +19,7 @@ import { DispatchAdminController, DispatchPublicController } from './http/dispat
 import { DeliveryAdminController, DeliveryController } from './http/delivery.controller';
 
 @Module({
-  imports: [FinanceModule, SettingsModule, CardsModule],
+  imports: [FinanceModule, SettingsModule, CardsModule, DriveModule],
   controllers: [
     StorefrontController,
     StoreAdminController,

@@ -7,7 +7,7 @@ import {
   defaultSettingsData,
   SETTINGS_KEY
 } from '../modules/settings/application/settings.service';
-import { createPrismaClient } from '../common/prisma/prisma.service';
+import { CATALOG_SYNC_TRANSACTION, createPrismaClient } from '../common/prisma/prisma.service';
 
 /**
  * Seed idempotente: sincroniza permissões/papéis, cria a configuração do time e, se não
@@ -26,7 +26,7 @@ async function main(): Promise<void> {
         create: defaultSettingsData(),
         update: {}
       });
-    });
+    }, CATALOG_SYNC_TRANSACTION);
     console.log('Catálogo de permissões, plano financeiro e configurações sincronizados.');
 
     const admins = await prisma.user.count({

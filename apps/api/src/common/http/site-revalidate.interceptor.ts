@@ -20,7 +20,7 @@ const MUTATIONS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const IGNORED = /^\/api\/v1\/(auth|me|cart)\b/;
 const DEBOUNCE_MS = 1_000;
 
-/** Assuntos públicos afetados por uma escrita: loja (estoque, preço) e seletivas (vagas). */
+/** Assuntos públicos afetados por uma escrita: loja, seletivas (vagas) e transmissão ao vivo. */
 export function publicTopicsOf(path: string): PublicTopic[] {
   const topics: PublicTopic[] = [];
 
@@ -30,6 +30,11 @@ export function publicTopicsOf(path: string): PublicTopic[] {
 
   if (/^\/api\/v1\/(tryouts|tryout-registrations|public\/tryouts)(\/|$)/.test(path)) {
     topics.push('tryouts');
+  }
+
+  // Transmissão que entra no ar, sai do ar ou muda (DT-109).
+  if (/^\/api\/v1\/live-streams(\/|$)/.test(path)) {
+    topics.push('live');
   }
 
   return topics;

@@ -338,11 +338,27 @@ export class RolesService {
  * `admin`, que sempre possui todas.
  */
 export async function syncAccessCatalog(tx: PrismaTx): Promise<void> {
-  const knownCodes = new Set(
-    (await tx.permission.findMany({ select: { code: true } })).map((p) => p.code)
+  const stored = new Map(
+    (
+      await tx.permission.findMany({
+        select: { code: true, name: true, isSystem: true, deletedAt: true }
+      })
+    ).map((p) => [p.code, p])
   );
+  const knownCodes = new Set(stored.keys());
 
+  // Só escreve o que falta ou mudou: a cada início, o catálogo costuma estar igual.
   for (const code of ALL_PERMISSIONS) {
+    const current = stored.get(code);
+
+    if (
+      current?.name === PERMISSION_LABELS[code] &&
+      current.isSystem &&
+      current.deletedAt === null
+    ) {
+      continue;
+    }
+
     await tx.permission.upsert({
       where: { code },
       create: { code, name: PERMISSION_LABELS[code], isSystem: true },

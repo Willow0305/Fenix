@@ -15,7 +15,7 @@ import { totpCode, totpStep } from '../src/common/crypto/totp';
 import { configureApplication } from '../src/configure-application';
 import { syncAccessCatalog } from '../src/modules/access/application/roles.service';
 import { syncFinanceCatalog } from '../src/modules/finance/application/finance-setup.service';
-import { createPrismaClient } from '../src/common/prisma/prisma.service';
+import { CATALOG_SYNC_TRANSACTION, createPrismaClient } from '../src/common/prisma/prisma.service';
 
 export const PASSWORD = 'senha-de-teste-2026';
 
@@ -36,6 +36,8 @@ export async function createTestContext(): Promise<TestContext> {
   process.env['MAIL_OUTBOX_DIR'] = outboxDir;
   process.env['WHATSAPP_OUTBOX_DIR'] = whatsappOutboxDir;
   process.env['STORAGE_LOCAL_DIR'] = mkdtempSync(join(tmpdir(), 'fenix-storage-'));
+  // Google Drive simulado numa pasta temporária (DT-110).
+  process.env['DRIVE_OUTBOX_DIR'] ??= mkdtempSync(join(tmpdir(), 'fenix-drive-'));
   process.env['WEB_ORIGIN'] = 'http://localhost:3000';
   process.env['THROTTLE_DISABLED'] = 'true';
 
@@ -44,7 +46,7 @@ export async function createTestContext(): Promise<TestContext> {
   await prisma.$transaction(async (tx) => {
     await syncAccessCatalog(tx);
     await syncFinanceCatalog(tx);
-  });
+  }, CATALOG_SYNC_TRANSACTION);
 
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   // Adaptador explícito, como em `main.ts` (DT-055).

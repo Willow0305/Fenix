@@ -32,6 +32,7 @@ import { defined } from '../../../common/util/defined';
 import { PERMISSIONS } from '../../access/domain/permission-catalog';
 import { Public, RequirePermissions } from '../../auth/http/auth.decorators';
 import type { IncomingFile } from '../../media/application/media.service';
+import { type DriveSaveResult, DriveService } from '../../drive/application/drive.service';
 import { sendFile } from '../../finance/http/finance.controller';
 import { UPLOAD_LIMITS } from '../../settings/http/settings.controller';
 import {
@@ -289,7 +290,10 @@ export class TeamsController {
 @ApiBearerAuth()
 @Controller('athletes')
 export class AthletesController {
-  constructor(private readonly athletes: AthletesService) {}
+  constructor(
+    private readonly athletes: AthletesService,
+    private readonly drive: DriveService
+  ) {}
 
   @Get()
   @RequirePermissions(PERMISSIONS.athletesRead)
@@ -405,6 +409,35 @@ export class AthletesController {
     @Res() res: Response
   ): Promise<void> {
     sendFile(res, await this.athletes.guardianDeclarationFile(actor, id, meta));
+  }
+
+  /** "Salvar no Drive" (DT-112): a declaração do responsável, em "Documentos de atletas". */
+  @Post(':id/guardian-declaration/drive')
+  @HttpCode(200)
+  @RequirePermissions(
+    PERMISSIONS.athletesRead,
+    PERMISSIONS.filesReadRestricted,
+    PERMISSIONS.driveSave
+  )
+  async saveGuardianDeclarationToDrive(
+    @CurrentPrincipal() actor: Principal,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @ReqMeta() meta: RequestMeta
+  ): Promise<DriveSaveResult> {
+    const file = await this.athletes.guardianDeclarationFile(actor, id, meta);
+
+    return this.drive.save(
+      actor,
+      {
+        kind: 'ATHLETE_DOCUMENT',
+        sourceRef: `guardian-declaration:${id}`,
+        fileName: `declaracao-do-responsavel-${file.fileName}`,
+        mimeType: file.mimeType,
+        content: file.content,
+        subject: { kind: 'ATHLETE', id }
+      },
+      meta
+    );
   }
 
   @Post(':id/memberships')

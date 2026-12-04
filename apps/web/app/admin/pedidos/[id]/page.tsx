@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { AccountSelect, MethodSelect } from '../../../../components/finance-pickers';
 import { OrderSummary } from '../../../../components/order-summary';
+import { SaveToDrive } from '../../../../components/save-to-drive';
 import {
   Alert,
   ConfirmDialog,
@@ -102,18 +103,25 @@ export default function OrderAdminPage() {
           {o.payments.map((p) => (
             <div key={p.id} className="row">
               {p.attachments.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  className="btn btn-link"
-                  onClick={() =>
-                    void openProtectedFile(
-                      `/store/orders/${id}/payments/${p.id}/attachments/${a.id}`
-                    )
-                  }
-                >
-                  Ver comprovante ({a.fileName})
-                </button>
+                <Fragment key={a.id}>
+                  <button
+                    type="button"
+                    className="btn btn-link"
+                    onClick={() =>
+                      void openProtectedFile(
+                        `/store/orders/${id}/payments/${p.id}/attachments/${a.id}`
+                      )
+                    }
+                  >
+                    Ver comprovante ({a.fileName})
+                  </button>
+                  {can('files.read.restricted') ? (
+                    <SaveToDrive
+                      path={`/store/orders/${id}/payments/${p.id}/attachments/${a.id}/drive`}
+                      size="sm"
+                    />
+                  ) : null}
+                </Fragment>
               ))}
               {p.status === 'PENDING' && can('payments.confirm') ? (
                 <button

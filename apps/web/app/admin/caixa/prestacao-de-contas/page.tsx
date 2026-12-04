@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Icon } from '../../../../components/icon';
+import { SaveToDrive } from '../../../../components/save-to-drive';
 import {
   Alert,
   ConfirmDialog,
@@ -116,6 +117,8 @@ function DocumentActions({
             <Icon name="share" /> Compartilhar
           </button>
         ) : null}
+        {/* O mesmo PDF, na pasta "Prestação de contas" do Drive do clube (DT-110). */}
+        <SaveToDrive path={`/accountability-reports/${row.id}/drive`} size="sm" />
         {onCorrect && row.status === 'ISSUED' ? (
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => onCorrect(row)}>
             <Icon name="pencil" /> Corrigir

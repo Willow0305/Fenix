@@ -564,6 +564,13 @@ model User {
   forumSanctions                  ForumSanction[]          @relation("ForumSanctionSubject")
   forumSanctionsIssued            ForumSanction[]          @relation("ForumSanctionIssuer")
   forumSanctionsLifted            ForumSanction[]          @relation("ForumSanctionLifter")
+  liveStreamsCreated              LiveStream[]             @relation("LiveStreamCreator")
+  googleDriveConnections          GoogleDriveConnection[]  @relation("GoogleDriveConnector")
+  googleDriveDisconnections       GoogleDriveConnection[]  @relation("GoogleDriveDisconnector")
+  googleDriveUploads              GoogleDriveUpload[]      @relation("GoogleDriveUploader")
+  googleDriveRemovals             GoogleDriveUpload[]      @relation("GoogleDriveRemover")
+  imageAuthorizationsRecorded     ImageAuthorization[]     @relation("ImageAuthorizationRecorder")
+  imageAuthorizationsRevoked      ImageAuthorization[]     @relation("ImageAuthorizationRevoker")
   newsAuthored                    News[]
   notifications                   Notification[]
   notificationPreferences         NotificationPreference[]
@@ -901,6 +908,7 @@ model Athlete {
 
   user                      User?                   @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   documents                 AthleteDocument[]
+  imageAuthorizations       ImageAuthorization[]
   teamMemberships           TeamAthlete[]
   tryoutRegistrations       TryoutRegistration[]
   convertedInterestedPeople InterestedPerson[]      @relation("InterestedPersonConversion")
@@ -927,8 +935,9 @@ model AthleteDocument {
   updatedAt               DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt               DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  athlete   Athlete   @relation(fields: [athleteId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  mediaFile MediaFile @relation(fields: [mediaFileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  athlete            Athlete             @relation(fields: [athleteId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  mediaFile          MediaFile           @relation(fields: [mediaFileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  imageAuthorization ImageAuthorization?
 
   @@unique([athleteId, mediaFileId])
   @@index([athleteId, documentType, deletedAt])
@@ -2295,6 +2304,7 @@ model Event {
   externalMatch  ExternalMatch?
   tryout         Tryout?
   news           News[]
+  liveStreams    LiveStream[]
 
   @@index([isExternal, startsAt])
   @@index([state, startsAt])
@@ -3282,6 +3292,8 @@ model AccountabilityReport {
 enum LegalDocumentKind {
   TERMS_OF_USE
   PRIVACY_POLICY
+  /// Termo de autorização de uso de imagem e voz (DT-111); fora do aceite do cadastro.
+  IMAGE_AUTHORIZATION
 }
 
 model LegalDocumentVersion {
@@ -3296,8 +3308,9 @@ model LegalDocumentVersion {
   publishedByUserId String?           @map("published_by_user_id") @db.Uuid
   createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  publishedBy User?             @relation("LegalVersionPublisher", fields: [publishedByUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  acceptances LegalAcceptance[]
+  publishedBy         User?                @relation("LegalVersionPublisher", fields: [publishedByUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  acceptances         LegalAcceptance[]
+  imageAuthorizations ImageAuthorization[]
 
   @@unique([kind, version])
   @@index([kind, publishedAt])
@@ -3346,4 +3359,172 @@ model GuestOrderMessage {
   @@unique([orderId, kind, channel])
   @@index([status, nextAttemptAt])
   @@map("guest_order_messages")
+}
+
+/// Transmissão ao vivo de jogos (DT-109). O clube transmite pelo YouTube e o site mostra o
+/// vídeo; não há servidor de vídeo próprio. Uma transmissão no ar por vez.
+enum LiveStreamStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+}
+
+model LiveStream {
+  id             String           @id @default(uuid()) @db.Uuid
+  title          String           @db.VarChar(180)
+  /// Código do vídeo no YouTube (11 letras, números, `-` ou `_`).
+  youtubeVideoId String           @map("youtube_video_id") @db.VarChar(11)
+  status         LiveStreamStatus @default(SCHEDULED)
+  /// Jogo ou evento da agenda transmitido (opcional).
+  eventId        String?          @map("event_id") @db.Uuid
+  scheduledFor   DateTime?        @map("scheduled_for") @db.Timestamptz(6)
+  startedAt      DateTime?        @map("started_at") @db.Timestamptz(6)
+  endedAt        DateTime?        @map("ended_at") @db.Timestamptz(6)
+  /// Quando os inscritos em "Eventos e jogos" foram avisados de que entrou no ar (uma vez só).
+  announcedAt    DateTime?        @map("announced_at") @db.Timestamptz(6)
+  createdById    String?          @map("created_by_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?        @map("deleted_at") @db.Timestamptz(6)
+
+  event     Event? @relation(fields: [eventId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdBy User?  @relation("LiveStreamCreator", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([status, deletedAt, startedAt])
+  @@index([eventId])
+  @@map("live_streams")
+}
+
+/// Conta Google do clube conectada para guardar documentos no Drive (DT-110). Só uma conexão
+/// em uso por vez; o acesso é limitado aos arquivos e pastas que o próprio sistema cria.
+enum GoogleDriveConnectionStatus {
+  ACTIVE
+  /// O Google recusou o acesso (senha trocada, acesso removido): conectar de novo.
+  NEEDS_RECONNECT
+  DISCONNECTED
+}
+
+model GoogleDriveConnection {
+  id                    String                      @id @default(uuid()) @db.Uuid
+  /// Endereço da conta Google do clube que autorizou.
+  accountEmail          String                      @map("account_email") @db.VarChar(320)
+  /// Token de atualização cifrado (AES-256-GCM); apagado ao desconectar.
+  refreshTokenEncrypted String?                     @map("refresh_token_encrypted") @db.Text
+  status                GoogleDriveConnectionStatus @default(ACTIVE)
+  /// Pastas criadas no Drive: `root` e uma por tipo de documento.
+  folderIds             Json                        @default("{}") @map("folder_ids")
+  connectedById         String?                     @map("connected_by_id") @db.Uuid
+  connectedAt           DateTime                    @default(now()) @map("connected_at") @db.Timestamptz(6)
+  disconnectedById      String?                     @map("disconnected_by_id") @db.Uuid
+  disconnectedAt        DateTime?                   @map("disconnected_at") @db.Timestamptz(6)
+  createdAt             DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  connectedBy    User?               @relation("GoogleDriveConnector", fields: [connectedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  disconnectedBy User?               @relation("GoogleDriveDisconnector", fields: [disconnectedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  uploads        GoogleDriveUpload[]
+
+  @@index([status])
+  @@map("google_drive_connections")
+}
+
+/// Documentos que o sistema gera e que podem ir para o Drive (DT-110).
+enum GoogleDriveDocumentKind {
+  ACCOUNTABILITY_REPORT
+  REPORT_CSV
+  FINANCIAL_ATTACHMENT
+  /// Declaração do responsável e autorização de imagem assinada (DT-112).
+  ATHLETE_DOCUMENT
+  /// Comprovantes enviados para mensalidades e pedidos da loja (DT-112).
+  PAYMENT_RECEIPT
+  PARTNER_DOCUMENT
+}
+
+/// Registro de cada documento salvo no Drive: só metadados, nunca o conteúdo.
+model GoogleDriveUpload {
+  id             String                  @id @default(uuid()) @db.Uuid
+  connectionId   String                  @map("connection_id") @db.Uuid
+  kind           GoogleDriveDocumentKind
+  /// Origem: id da prestação de contas ou do comprovante; chave e período do relatório.
+  sourceRef      String                  @map("source_ref") @db.VarChar(200)
+  fileName       String                  @map("file_name") @db.VarChar(255)
+  mimeType       String                  @map("mime_type") @db.VarChar(150)
+  sizeBytes      Int                     @map("size_bytes")
+  checksumSha256 String                  @map("checksum_sha256") @db.Char(64)
+  driveFileId    String                  @map("drive_file_id") @db.VarChar(200)
+  webViewLink    String?                 @map("web_view_link") @db.VarChar(500)
+  uploadedById   String?                 @map("uploaded_by_id") @db.Uuid
+  /// De quem são os dados pessoais do arquivo (`ATHLETE`, `USER`, `PARTNER`), para atender
+  /// pedido de titular (DT-112). Nulo em documentos sem titular definido.
+  subjectKind    String?                 @map("subject_kind") @db.VarChar(20)
+  subjectId      String?                 @map("subject_id") @db.Uuid
+  createdAt      DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Cópia apagada do Drive (pedido de titular ou arquivo errado); o registro continua.
+  removedAt      DateTime?               @map("removed_at") @db.Timestamptz(6)
+  removedById    String?                 @map("removed_by_id") @db.Uuid
+  removalReason  String?                 @map("removal_reason") @db.VarChar(500)
+  /// `API`: o sistema apagou no Drive; `MANUAL`: alguém apagou direto no Drive.
+  removalMethod  String?                 @map("removal_method") @db.VarChar(10)
+
+  connection GoogleDriveConnection @relation(fields: [connectionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  uploadedBy User?                 @relation("GoogleDriveUploader", fields: [uploadedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  removedBy  User?                 @relation("GoogleDriveRemover", fields: [removedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([subjectKind, subjectId])
+  @@index([connectionId, checksumSha256])
+  @@index([kind, sourceRef])
+  @@index([createdAt])
+  @@map("google_drive_uploads")
+}
+
+/// Quem assinou a autorização de uso de imagem (DT-111).
+enum ImageAuthorizationSigner {
+  /// O próprio atleta, maior de 18 anos.
+  ATHLETE
+  /// Pai, mãe ou responsável legal do atleta menor (LGPD, art. 14, § 1º).
+  GUARDIAN
+}
+
+enum ImageAuthorizationMethod {
+  /// Termo impresso, assinado e enviado pela diretoria (cópia guardada).
+  SIGNED_PAPER
+  /// Aceite do próprio atleta maior de idade na conta dele.
+  ONLINE
+}
+
+/// Autorização de uso de imagem e voz de um atleta (DT-111): versão do termo, usos
+/// autorizados, quem assinou e a cópia assinada. Não é apagada nem reescrita; retirar ou
+/// substituir só preenche a revogação.
+model ImageAuthorization {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  athleteId           String                   @map("athlete_id") @db.Uuid
+  termVersionId       String                   @map("term_version_id") @db.Uuid
+  signer              ImageAuthorizationSigner
+  method              ImageAuthorizationMethod
+  signerName          String                   @map("signer_name") @db.VarChar(160)
+  /// Data da assinatura no papel ou do aceite (data civil).
+  signedOn            DateTime                 @map("signed_on") @db.Date
+  /// Fotos e vídeos no site e nas redes sociais do clube.
+  allowsSiteAndSocial Boolean                  @map("allows_site_and_social")
+  /// Transmissões ao vivo e gravações dos jogos no YouTube do clube.
+  allowsLiveStreams   Boolean                  @map("allows_live_streams")
+  /// Identificar o atleta pelo nome junto da imagem.
+  allowsNameWithImage Boolean                  @map("allows_name_with_image")
+  /// Cópia assinada (documento do atleta); nula no aceite pela conta.
+  documentId          String?                  @unique @map("document_id") @db.Uuid
+  recordedById        String?                  @map("recorded_by_id") @db.Uuid
+  createdAt           DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt           DateTime?                @map("revoked_at") @db.Timestamptz(6)
+  revokedById         String?                  @map("revoked_by_id") @db.Uuid
+  revokeReason        String?                  @map("revoke_reason") @db.VarChar(500)
+
+  athlete     Athlete              @relation(fields: [athleteId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  termVersion LegalDocumentVersion @relation(fields: [termVersionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  document    AthleteDocument?     @relation(fields: [documentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  recordedBy  User?                @relation("ImageAuthorizationRecorder", fields: [recordedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  revokedBy   User?                @relation("ImageAuthorizationRevoker", fields: [revokedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([athleteId, createdAt])
+  @@index([revokedAt])
+  @@map("image_authorizations")
 }

@@ -19,7 +19,9 @@ import {
 import { Avatar } from '../../../../components/avatar';
 import { ContactActions } from '../../../../components/contact-actions';
 import { Icon } from '../../../../components/icon';
+import { ImageAuthorizationCard } from '../../../../components/image-authorization-card';
 import { MinorAccountForm } from '../../../../components/minor-account-form';
+import { SaveToDrive } from '../../../../components/save-to-drive';
 import { api } from '../../../../lib/api-client';
 import { ageFrom } from '../../../../lib/age';
 import { auditActionLabel } from '../../../../lib/audit-labels';
@@ -257,6 +259,9 @@ export default function AthleteDetailPage() {
                     <Icon name="file-earmark-text" /> Ver declaração
                   </button>
                 ) : null}
+                {can('files.read.restricted') ? (
+                  <SaveToDrive path={`/athletes/${id}/guardian-declaration/drive`} size="sm" />
+                ) : null}
               </div>
             ) : null}
           </>
@@ -295,6 +300,19 @@ export default function AthleteDetailPage() {
           <p className="muted">Sem conta vinculada.</p>
         )}
       </section>
+
+      <ImageAuthorizationCard
+        athleteId={id}
+        athleteName={a.fullName}
+        onChanged={() => void history.reload()}
+      />
+      {can('drive.save') ? (
+        <p className="m-0">
+          <Link href={`/admin/configuracoes/google-drive?pessoa=${id}`}>
+            <Icon name="cloud-check" /> Documentos deste atleta salvos no Google Drive
+          </Link>
+        </p>
+      ) : null}
 
       <section className="card stack" aria-labelledby="equipes">
         <h2 id="equipes">Equipes</h2>

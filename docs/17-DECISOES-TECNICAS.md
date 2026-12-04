@@ -2194,3 +2194,121 @@ A moderação só ocultava, fechava ou removia conteúdo (`DT-035`). Não havia 
 
 - testes: regras puras (`forum-sanctions.spec.ts`: prazo, em vigor, a mais longa, sugestões das regras), e-mail obrigatório (`channel-rules.spec.ts`) e integração (`forum-sanctions.int-spec.ts`: só quem modera aplica; advertência avisa no site e por e-mail sem bloquear; suspensão bloqueia publicar, responder, editar e reagir e deixa ler; liberar com motivo e só uma vez; sem prazo vale até liberar; prazo vencido libera sozinho; banco recusa apagar; regras editáveis e de volta ao inicial);
 - o texto inicial das regras precisa da revisão da diretoria (`PEN-075`).
+
+## DT-109 — Transmissão ao vivo de jogos pelo YouTube
+
+- **Estado:** Aceita; implementada em 2026-12-03
+- **Data:** 2026-12-03
+- **Aprovador:** responsável do projeto ("adicionar um lugar para fazermos vídeos ao vivo"); escolheu "Transmitir jogos no site" (página "Ao vivo", transmissão pelo YouTube, sem servidor de vídeo próprio, com aviso quando começar)
+
+### Contexto
+
+Não havia vídeo no sistema. Um servidor de vídeo próprio (ingestão RTMP, conversão e entrega) custa caro e exige infraestrutura que o clube não tem. O YouTube transmite de graça pelo celular, guarda a gravação e entrega o vídeo em qualquer conexão.
+
+### Decisão
+
+- **o vídeo fica no YouTube do clube;** o sistema guarda só o código do vídeo (`live_streams.youtube_video_id`, 11 caracteres, conferido no banco). A diretoria cola o link de "Compartilhar"; a regra pura `parseYoutubeVideoId` aceita `youtube.com/watch?v=`, `youtu.be/`, `/live/`, `/embed/`, `/shorts/` e o código puro, e recusa qualquer outro site;
+- **situações:** agendada → no ar → encerrada (`LIVE_TRANSITIONS`). Agendada que não vai acontecer é excluída (lógica, com motivo); a que está no ar precisa ser encerrada antes. **Uma no ar por vez** (índice único parcial `live_streams_one_live`); a mudança de situação é condicional, para dois cliques não a repetirem; o banco confere as datas de cada situação;
+- **site:** página pública `/ao-vivo` com o player, as próximas transmissões e as 12 últimas gravações (`?assistir=<id>`). O item "Ao vivo", com ponto vermelho, aparece no menu só enquanto há transmissão no ar; a agenda ganhou um link fixo para a página. A página recarrega sozinha (assunto `live` do fluxo público, `DT-051`) quando a diretoria coloca no ar, encerra ou edita. Evento vinculado só aparece no site quando ele mesmo é público;
+- **player:** iframe de `www.youtube-nocookie.com` (sem cookies até o play), com `sandbox` e `referrerPolicy` próprios; nenhum script do YouTube roda na nossa página. A CSP libera só esse endereço em `frame-src` e as miniaturas de `i.ytimg.com` em `img-src`;
+- **aviso:** ao entrar no ar, quem ligou avisos de "Eventos e jogos" recebe "Ao vivo agora" (tipo `content.live`, finalidade `EVENTS`), uma vez por transmissão (`announced_at`), pela mesma fila dos avisos de conteúdo (`DT-067`). Falha ao avisar não tira a transmissão do ar;
+- **painel:** Comunicação → Ao vivo (`/admin/ao-vivo`), com o passo a passo de como transmitir pelo app do YouTube e o lembrete de conferir a autorização de uso de imagem. Permissão nova `live.manage`, da área Comunicação, liberada a administrador e diretoria ao subir a API (`DT-073`). Auditoria `live.created`, `live.updated`, `live.started`, `live.ended`, `live.deleted`;
+- **dados:** tabela `live_streams` (migração `20261203100000_ao_vivo_e_google_drive`).
+
+### Consequências
+
+- transmissão agendada sem horário aparece em "Próximas" como "Horário a confirmar", depois das que têm data (corrigido em 2026-12-04, revisão de código);
+- não há encerramento automático: se a diretoria esquecer, o site continua mostrando "Ao vivo" até alguém encerrar; o painel mostra o aviso "No ar agora";
+- a transmissão mostra a imagem de atletas, inclusive menores; a autorização de uso de imagem não é coletada pelo sistema (`PEN-076`);
+- testes: regra (`live-rules.spec.ts`: links aceitos e recusados, transições), assunto do fluxo (`site-revalidate.interceptor.spec.ts`), finalidade do aviso (`channel-rules.spec.ts`), CSP (`csp.spec.ts`) e integração (`live-streams.int-spec.ts`: permissão, link recusado, agendada em "Próximas", aviso só a quem pediu e uma vez, uma no ar por vez, não exclui no ar, não volta ao ar, gravação em "Anteriores", evento privado escondido, banco recusando código inválido e duas no ar).
+
+## DT-110 — Google Drive do clube com o botão "Salvar no Drive"
+
+- **Estado:** Aceita; implementada em 2026-12-03
+- **Data:** 2026-12-03
+- **Aprovador:** responsável do projeto ("conectar ao google para guardar documentos gerados pelo sistema"); escolheu os documentos "Prestação de contas (PDF)", "Relatórios (CSV)" e "Comprovantes do Caixa"; escolheu primeiro o envio automático e mudou, durante a implementação, para "o botão salvar no drive"
+
+### Contexto
+
+Os documentos gerados pelo sistema (prestação de contas, `DT-103`; relatórios, `RF-021`; comprovantes do Caixa, `RF-028`) só podiam ser baixados um por um. O clube quer uma cópia organizada no Google Drive, onde a diretoria já guarda e compartilha arquivos.
+
+### Decisão
+
+- **conexão:** a administração (`drive.connect`, só governança) conecta **uma** conta Google do clube em Configurações → Google Drive. OAuth 2.0 com código de autorização, **PKCE (S256)** e acesso offline. O Google devolve a pessoa a uma página do painel (`/admin/configuracoes/google-drive`), que repassa código e "state" à API com o login normal: não há rota pública de retorno, e a permissão é conferida pelo guard de sempre;
+- **"state" sem armazenamento:** `userId.validade.nonce.assinatura` (HMAC-SHA256 com chave derivada de `DATA_ENCRYPTION_KEY`), válido por 10 minutos e só para quem iniciou; o verificador PKCE é derivado do mesmo nonce. Nada é guardado entre a ida e a volta;
+- **acesso mínimo:** só o escopo `drive.file` (o sistema cria e vê apenas os próprios arquivos e pastas; o resto do Drive do clube fica invisível). Se a pessoa desmarcar a permissão na tela do Google, a conexão é recusada e o acesso devolvido;
+- **token:** o token de atualização fica cifrado (AES-256-GCM, `data-cipher.ts`) em `google_drive_connections`; nunca sai da API, não vai para auditoria nem para logs. Trocar de conta ou desconectar apaga o token e o revoga no Google. Se o Google recusar o token (senha trocada, acesso retirado), a conexão passa a "precisa conectar de novo" (`NEEDS_RECONNECT`, auditoria `drive.access_lost`). Uma conta em uso por vez (índice único parcial); o banco exige token apagado na desconectada;
+- **salvar:** botão "Salvar no Drive" (`drive.save`, diretoria) em Prestação de contas, Relatórios e em cada comprovante do Caixa. **Nada vai sozinho:** cada envio é um clique. Cada rota exige também a permissão do próprio documento (`accountability.read`; `reports.read` + `reports.export`; `finance.read` + `files.read.restricted`). O arquivo é o mesmo do download (PDF conferido contra o hash, mesmo CSV, mesmo comprovante);
+- **pastas:** "Fênix Vôlei - documentos do sistema" com "Prestação de contas", "Relatórios" e "Comprovantes do Caixa", criadas no primeiro envio; pasta apagada ou na lixeira é criada de novo. Envio retomável (comprovantes de até 12 MB);
+- **sem duplicar:** o mesmo conteúdo (SHA-256) da mesma origem, para a mesma conta, não sobe de novo; a resposta traz o link do envio anterior;
+- **registro:** `google_drive_uploads` guarda só metadados (tipo, origem, nome, tamanho, hash, id e link no Drive, quem salvou); o banco recusa apagar. Auditoria `drive.connected`, `drive.disconnected`, `drive.saved`; o relatório salvo no Drive conta como exportação (`report.exported` com `destination: drive`) só depois que o arquivo chegou; salvar a prestação de contas no Drive não conta como download;
+- **adaptador trocável:** `DRIVE_DRIVER` = `off` (padrão em produção), `outbox` (padrão fora de produção: simula a tela do Google e grava os arquivos em `DRIVE_OUTBOX_DIR`; proibido em produção sem `ALLOW_LOCAL_ADAPTERS_IN_PRODUCTION`) ou `google` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_DRIVE_REDIRECT_URI`). Chamadas ao Google por `fetch`, sem biblioteca nova, com 30 s de limite e erros traduzidos sem copiar a resposta do Google;
+- **dados:** tabelas `google_drive_connections` e `google_drive_uploads` (migração `20261203100000_ao_vivo_e_google_drive`).
+
+### Consequências
+
+- o Google passa a ser operador de dados pessoais (relatórios e comprovantes podem ter nomes, CPF de quem pagou etc.) com armazenamento fora do Brasil; apagar ou anonimizar algo no sistema **não** apaga a cópia no Drive (`PEN-077`);
+- quem tem acesso à pasta no Drive passa a ver os documentos fora do controle de permissões do sistema;
+- reconectar a **mesma** conta Google não revoga o acesso anterior: o Google revoga a autorização inteira daquela conta, o que derrubaria também o acesso recém-salvo. Só a troca de conta revoga a anterior. Se gravar a conexão falhar depois de o Google conceder o acesso, o acesso novo é revogado (salvo se for a mesma conta em uso), para não ficar acesso solto sem registro (corrigido em 2026-12-04, revisão de código);
+- comprovantes anexados a pagamentos de mensalidade (enviados por atletas) ficaram de fora: só os anexos de lançamentos do Caixa (`PEN-077`);
+- o clube precisa criar o cliente OAuth no Google Cloud e, para uso por mais de 100 contas de teste, publicar o app (`drive.file` não exige verificação de escopo restrito) (`PEN-078`, `docs/15`);
+- testes: regras (`drive-rules.spec.ts`: "state" válido, vencido, de outra pessoa e adulterado; PKCE com o exemplo da RFC 7636; nome de arquivo; configuração), botão (`save-to-drive.spec.tsx`) e integração (`google-drive.int-spec.ts`: permissões, "state" de outra pessoa e adulterado, token cifrado, relatório, comprovante sem duplicar, prestação de contas em PDF sem contar download, pasta apagada recriada, acesso retirado pelo Google, desconectar apagando o token e mantendo o histórico, banco recusando apagar o registro).
+
+## DT-111 — Termo de autorização de uso de imagem e voz
+
+- **Estado:** Aceita; implementada em 2026-12-04 (texto-modelo pendente de revisão jurídica, `PEN-079`)
+- **Data:** 2026-12-04
+- **Aprovador:** responsável do projeto ("crie o termo de consentimento de imagem e vídeo, conforme a legislação brasileira, para menores e/ou maiores"); resolve a parte de sistema da `PEN-076`
+
+### Contexto
+
+A transmissão ao vivo (`DT-109`), as fotos do clube e as notícias mostram atletas, inclusive crianças e adolescentes. O direito à imagem é da pessoa (Constituição, art. 5º, X e XXVIII, "a"; Código Civil, art. 20) e, para menores, depende do responsável e do melhor interesse (ECA, arts. 17 e 18; LGPD, art. 14). A imagem é dado pessoal; o consentimento precisa ser destacado, para finalidades determinadas e revogável a qualquer momento (LGPD, arts. 8º e 18). O sistema não coletava nenhuma autorização (`PEN-076`).
+
+### Decisão
+
+- **termo versionado:** o texto fica em `legal_document_versions` com o tipo novo `IMAGE_AUTHORIZATION` (conteúdo imutável e SHA-256, como os termos de uso, `DT-089`), **fora** do aceite obrigatório do cadastro. Na primeira leitura, o sistema publica o texto-modelo (`DEFAULT_IMAGE_TERM`) como versão 1; a administração (`settings.public.manage`) publica versões novas em Configurações → Termo de uso de imagem. Texto igual não cria versão;
+- **usos marcados um a um** (autorização genérica é nula, LGPD art. 8º, § 4º): fotos e vídeos no site e nas redes sociais do clube; transmissões ao vivo e gravações no YouTube; nome junto da imagem. O banco recusa autorização sem nenhum uso;
+- **texto-modelo:** gratuidade, finalidade só institucional e esportiva (sem venda, licenciamento ou propaganda de terceiros), cuidados com o atleta (nada vexatório, nada em vestiário, nenhum dado que permita localizar), transmissões no YouTube com servidores fora do Brasil (art. 33), prazo indeterminado até a retirada, retirada gratuita a qualquer momento com retirada dos conteúdos sob controle do clube em até 30 dias se pedido, validade depois dos 18 anos com direito do próprio atleta de mudar, direitos do titular e base legal. Não autorizar não impede treinar ou jogar;
+- **quem assina:** menor de 18 anos ou sem data de nascimento só com pai, mãe ou responsável legal (LGPD, art. 14, § 1º); maior de idade assina por si. Regra pura `grantProblem`;
+- **papel assinado:** a diretoria (`athletes.update` + `files.upload`) imprime o termo pela ficha do atleta (`/imprimir/autorizacao-de-imagem?atleta=`, com nome, usos SIM/NÃO, assinatura e ciência do adolescente) e registra a via assinada (foto ou PDF, documento do atleta confidencial `IMAGE_AUTHORIZATION`), o nome de quem assinou, a data e os usos. A versão impressa precisa ser a versão em vigor (`TERM_VERSION_CHANGED`);
+- **pela conta:** o atleta maior de idade autoriza, muda os usos ou retira em Minha conta → Atleta, depois de ler a versão em vigor (`ONLINE`, sem cópia). O atleta menor com conta não autoriza, mas pode retirar: retirar só reduz o uso da imagem;
+- **histórico imutável:** `image_authorizations` guarda versão, usos, quem assinou, como, a cópia e quem registrou. Uma em vigor por atleta (índice único parcial); autorização nova encerra a anterior ("Substituída por nova autorização."); retirar preenche só a revogação (motivo obrigatório da diretoria; do atleta, opcional). Gatilho no banco recusa apagar e reescrever. Auditoria `image_consent.granted`, `image_consent.revoked`, `image_consent.document_read` e `image_term.published`;
+- **antes de transmitir:** a tela Ao vivo do painel mostra quantos atletas ativos não autorizaram transmissões, com a lista e o link para a ficha (`GET /image-authorizations/missing`);
+- **site:** página pública `/autorizacao-de-imagem` com o texto, os usos e como autorizar; link no rodapé e no mapa do site;
+- **dados:** migração `20261204100000_autorizacao_de_imagem_e_documentos_no_drive`.
+
+### Consequências
+
+- o texto foi escrito pelo sistema e **precisa de revisão de advogado** antes de valer para atletas reais; o painel avisa isso na tela do termo (`PEN-079`);
+- a autorização do elenco público (`publicProfileConsentAt`, `DT-044`) e a da foto do time (`DT-081`) continuam como estão; não foram fundidas ao termo novo (`PEN-079`);
+- a idade que decide quem assina é a do **dia da assinatura**: termo do responsável assinado antes dos 18 anos pode ser registrado depois do aniversário (cláusula 7). Para atleta já maior, a ficha pergunta quem assinou (corrigido em 2026-12-04, revisão de código);
+- o sistema não esconde sozinho quem não autorizou: a diretoria decide o enquadramento da câmera e o que publicar com base na ficha e no aviso do Ao vivo;
+- testes: regra (`image-consent-rules.spec.ts`), resumo dos usos no site (`image-consent-types.spec.ts`) e integração (`image-consent.int-spec.ts`: texto-modelo público; menor só com responsável, com arquivo, com uso e na versão em vigor; leitura da cópia auditada; substituição no histórico; banco recusando reescrever e apagar; retirada; maior de idade pela conta; menor com conta só retira; idade no dia da assinatura; só a administração publica versão nova).
+
+## DT-112 — Mais documentos no Drive e cópias sob pedido de titular
+
+- **Estado:** Aceita; implementada em 2026-12-04
+- **Data:** 2026-12-04
+- **Aprovador:** responsável do projeto ("crie a PEN-077 também"; "seria bom salvar outros documentos inseridos no sistema, tipo autorização para menores na Fênix, comprovantes, etc.")
+
+### Contexto
+
+O botão "Salvar no Drive" (`DT-110`) só cobria documentos gerados pelo sistema e os comprovantes do Caixa. A `PEN-077` pedia regras para as cópias com dados pessoais: quem acessa, como atender pedido de titular, operadores na política de privacidade e se os comprovantes de mensalidade entram.
+
+### Decisão
+
+- **documentos novos**, cada um com a permissão do próprio documento mais `drive.save`:
+  - **Documentos de atletas:** declaração do responsável da conta do menor (`DT-092`) e termo de imagem assinado (`DT-111`); exige `athletes.read` + `files.read.restricted`;
+  - **Comprovantes de pagamento:** comprovantes de mensalidade (`fees.read` + `files.read.restricted`) e de pedidos da loja (`orders.read` + `files.read.restricted`);
+  - **Documentos de parceiros:** `partner.documents.read`;
+- **titular de cada cópia:** o envio guarda de quem são os dados (`subject_kind` `ATHLETE`, `USER` ou `PARTNER` e `subject_id`): o atleta da mensalidade ou do documento, a conta de quem comprou, o parceiro. A ficha do atleta tem o link "Documentos deste atleta salvos no Google Drive"; a lista do Drive filtra por pessoa, tipo e nome do arquivo;
+- **lista e remoção das cópias:** exigem `drive.save` **e** `files.read.restricted`, porque a lista mostra termos assinados, comprovantes e documentos de parceiros (revisão de código em 2026-12-04; antes bastava `drive.save`);
+- **apagar a cópia (pedido de titular, arquivo errado):** "Apagar do Drive" com motivo apaga o arquivo de vez no Drive (sem lixeira; com `drive.file` o sistema só alcança o que ele mesmo criou) e grava data, pessoa, motivo e forma. Cópia numa conta Google anterior o sistema não alcança: a pessoa apaga direto no Drive e registra (`manual`). O registro do envio continua; o banco só deixa preencher a remoção, uma vez (gatilho). Depois de apagada, a mesma origem pode ser salva de novo. Auditoria `drive.removed`;
+- **orientações da PEN-077 adotadas:** conta Google do clube (não pessoal), com verificação em duas etapas; pastas compartilhadas só com a diretoria (aviso na tela do Drive); Google e YouTube como operadores na política de privacidade, com transferência internacional (`docs/33`); comprovantes de mensalidade passam a entrar, porque o responsável pediu.
+
+### Consequências
+
+- o prazo de guarda das cópias segue o dos originais, ainda em definição (`PEN-011`, `PEN-073`); não há exclusão automática no Drive;
+- comprovante de um pagamento que cobre mensalidades de mais de um atleta (irmãos) fica ligado a um só deles; comprovante do Caixa não tem titular. Pedido de titular nesses casos se resolve pela busca por nome do arquivo (`PEN-080`);
+- pedido de titular sobre a conta (sem atleta) acha as cópias pelo nome do arquivo ou pelo filtro de pessoa via `subjectId`; não há tela que junte, num só lugar, todos os dados de uma pessoa;
+- testes: integração (`drive-documents.int-spec.ts`: termo de imagem em "Documentos de atletas" ligado ao atleta, comprovante de mensalidade em "Comprovantes de pagamento" sem o atleta poder salvar, apagar com motivo, segunda remoção recusada, banco recusando reescrever, salvar de novo depois de apagar, cópia de outra conta só com registro manual).

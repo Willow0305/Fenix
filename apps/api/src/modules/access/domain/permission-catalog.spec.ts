@@ -12,6 +12,10 @@ describe('catálogo de permissões', () => {
     const admin = SYSTEM_ROLE_DEFINITIONS.find((role) => role.code === 'admin');
 
     expect(board?.permissions).not.toContain('permissions.manage');
+    // A conta Google do clube é escolha da governança; salvar documentos, da diretoria (DT-110).
+    expect(board?.permissions).not.toContain('drive.connect');
+    expect(board?.permissions).toContain('drive.save');
+    expect(board?.permissions).toContain('live.manage');
     expect(admin?.permissions).toHaveLength(ALL_PERMISSIONS.length);
   });
 });

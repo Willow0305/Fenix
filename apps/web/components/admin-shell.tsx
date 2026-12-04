@@ -214,6 +214,12 @@ export const ADMIN_NAV: readonly AdminGroup[] = [
         permission: 'events.manage'
       },
       {
+        href: '/admin/ao-vivo',
+        icon: 'broadcast',
+        label: 'Ao vivo',
+        permission: 'live.manage'
+      },
+      {
         href: '/admin/forum',
         icon: 'chat-square-text',
         label: 'Fórum e moderação',

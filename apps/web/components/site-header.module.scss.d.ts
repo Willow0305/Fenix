@@ -6,6 +6,8 @@ declare const styles: {
   readonly nav: string;
   readonly open: string;
   readonly account: string;
+  readonly live: string;
+  readonly liveDot: string;
 };
 
 export default styles;

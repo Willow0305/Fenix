@@ -3884,3 +3884,40 @@ details.collapsible {
 .review-admin {
   gap: 0.5rem;
 }
+
+/* Ao vivo (DT-109): player 16:9 e cartões das gravações. */
+.video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-ink);
+
+  iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+.replay-card {
+  display: grid;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  &[aria-current='true'] {
+    outline: 2px solid var(--color-primary);
+  }
+}

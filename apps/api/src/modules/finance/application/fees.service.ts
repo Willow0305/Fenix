@@ -1467,6 +1467,16 @@ export class FeesService {
     return this.media.read(attachment.mediaFileId, principal, true);
   }
 
+  /** Atleta da mensalidade paga com o comprovante (titular dos dados no Drive, DT-112). */
+  async paymentAthlete(paymentId: string): Promise<string | null> {
+    const allocation = await this.prisma.monthlyFeePayment.findFirst({
+      where: { paymentId },
+      select: { monthlyFee: { select: { athleteId: true } } }
+    });
+
+    return allocation?.monthlyFee.athleteId ?? null;
+  }
+
   /** Totais para o painel (RF-020). */
   async openSummary(): Promise<{ count: number; amount: Money; overdue: number }> {
     const today = civilToDate(todayIn());

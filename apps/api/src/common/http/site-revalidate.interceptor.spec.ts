@@ -110,6 +110,9 @@ describe('publicTopicsOf', () => {
     ['/api/v1/campaigns/1/close', ['store']],
     ['/api/v1/tryouts/1/status', ['tryouts']],
     ['/api/v1/tryout-registrations/1/status', ['tryouts']],
+    ['/api/v1/live-streams/1/start', ['live']],
+    ['/api/v1/live-streams', ['live']],
+    ['/api/v1/live-streamsx', []],
     ['/api/v1/news/1', []],
     ['/api/v1/storefront', []]
   ])('%s → %p', (path, topics) => {

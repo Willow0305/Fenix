@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { AccountSelect, MethodSelect } from '../../../../components/finance-pickers';
+import { SaveToDrive } from '../../../../components/save-to-drive';
 import {
   Alert,
   ConfirmDialog,
@@ -152,16 +153,23 @@ export default function FeeDetailPage() {
             </span>
             {payment.createdBy ? <small className="muted">por {payment.createdBy}</small> : null}
             {payment.attachments.map((attachment) => (
-              <button
-                key={attachment.id}
-                type="button"
-                className="btn btn-link"
-                onClick={() =>
-                  void openProtectedFile(`/payments/${payment.id}/attachments/${attachment.id}`)
-                }
-              >
-                <Icon name="paperclip" /> Ver comprovante
-              </button>
+              <Fragment key={attachment.id}>
+                <button
+                  type="button"
+                  className="btn btn-link"
+                  onClick={() =>
+                    void openProtectedFile(`/payments/${payment.id}/attachments/${attachment.id}`)
+                  }
+                >
+                  <Icon name="paperclip" /> Ver comprovante
+                </button>
+                {can('files.read.restricted') ? (
+                  <SaveToDrive
+                    path={`/payments/${payment.id}/attachments/${attachment.id}/drive`}
+                    size="sm"
+                  />
+                ) : null}
+              </Fragment>
             ))}
             <span className="spacer" />
             {payment.status === 'PENDING' && can('payments.confirm') ? (

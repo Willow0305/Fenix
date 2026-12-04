@@ -6,6 +6,41 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não publicado]
 
+### Autorização de uso de imagem e mais documentos no Drive (2026-12-04)
+
+#### Adicionado
+
+- termo de autorização de uso de imagem e voz, para atletas menores (assinado pelo responsável) e maiores de idade, com três usos marcados um a um: site e redes sociais, transmissões e gravações no YouTube, e nome junto da imagem. A diretoria imprime o termo pela ficha do atleta, registra a via assinada e retira quando pedirem; o atleta maior de idade autoriza ou retira em Minha conta → Atleta. O texto tem versões, fica em `/autorizacao-de-imagem` e pode ser ajustado em Configurações → Termo de uso de imagem. A tela Ao vivo mostra os atletas ativos que não autorizaram transmissões (DT-111; migração `20261204100000_autorizacao_de_imagem_e_documentos_no_drive`).
+- "Salvar no Drive" também na declaração do responsável, no termo de imagem assinado, nos comprovantes de mensalidade e de pedidos e nos documentos de parceiros, em pastas próprias (DT-112).
+- "Apagar do Drive", com motivo, para atender pedido de titular: a ficha do atleta leva aos documentos dele salvos no Drive, e a lista do Drive filtra por tipo, pessoa e nome do arquivo (DT-112, PEN-077).
+
+#### Alterado
+
+- a política de privacidade (rascunho) cita o YouTube e o Google Drive como operadores, com transferência internacional, e o termo de uso de imagem (`docs/33`).
+- a lista de documentos salvos no Drive e o "Apagar do Drive" exigem também a permissão de ver arquivos restritos (DT-112).
+
+#### Corrigido
+
+- reconectar a mesma conta Google não derruba mais o acesso ao Drive; e, se gravar a conexão falhar, o acesso recém-concedido é revogado (DT-110).
+- transmissão agendada sem horário aparece em "Próximas" como "Horário a confirmar" (DT-109).
+- termo de imagem assinado pelo responsável antes de o atleta fazer 18 anos pode ser registrado depois do aniversário; a ficha pergunta quem assinou (DT-111).
+
+### Ao vivo e Google Drive (2026-12-03)
+
+#### Adicionado
+
+- página "Ao vivo" no site com o jogo transmitido pelo YouTube do clube, as próximas transmissões e as gravações; "Ao vivo" aparece no menu enquanto há transmissão no ar e a página atualiza sozinha. No painel, Comunicação → Ao vivo: colar o link do YouTube, ligar a um jogo da agenda, colocar no ar e encerrar; quem pediu avisos de "Eventos e jogos" é avisado quando começa (DT-109).
+- Google Drive do clube: o administrador conecta a conta Google em Configurações → Google Drive, e a diretoria salva no Drive, pelo botão "Salvar no Drive", a prestação de contas em PDF, os relatórios em CSV e os comprovantes do Caixa, em pastas separadas. O sistema só enxerga os arquivos que ele mesmo cria, e o mesmo arquivo não é enviado duas vezes (DT-110; migração `20261203100000_ao_vivo_e_google_drive`).
+
+#### Alterado
+
+- a política de segurança de conteúdo do site libera o player sem cookies do YouTube e as miniaturas das gravações (DT-109).
+
+#### Corrigido
+
+- a sincronização de permissões ao subir a API grava só o que falta ou mudou e tem prazo explícito de 30 s. Antes, ela regravava o catálogo inteiro dentro do prazo padrão de 5 s do Prisma; com a máquina ocupada, o prazo estourava e permissões novas (como as de Ao vivo e Google Drive) só chegavam à diretoria num próximo início. O mesmo prazo vale para o plano financeiro, o `db:seed` e os testes.
+- `npm run test:integration` não fica mais sem memória: as suítes continuam rodando uma de cada vez, mas num processo do Jest que é reiniciado ao passar de 1 GB, em vez de um único processo que crescia até o limite de 2 GB do Node.
+
 ### Fórum: advertência, suspensão e regras (2026-11-10)
 
 #### Adicionado

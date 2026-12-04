@@ -106,6 +106,7 @@ import {
   ReviewListQueryDto
 } from './store.dto';
 import { DeleteReasonDto } from '../../../common/http/delete-reason.dto';
+import { type DriveSaveResult, DriveService } from '../../drive/application/drive.service';
 import { CardsService } from '../../cards/application/cards.service';
 import { type OrderRights, ReturnsService, type ReturnView } from '../application/returns.service';
 import {
@@ -638,7 +639,8 @@ export class StoreAdminController {
     private readonly coupons: CouponsService,
     private readonly cards: CardsService,
     private readonly returns: ReturnsService,
-    private readonly reviews: ReviewsService
+    private readonly reviews: ReviewsService,
+    private readonly drive: DriveService
   ) {}
 
   /** Fila de avaliações para aprovar (DT-081). */
@@ -1161,6 +1163,38 @@ export class StoreAdminController {
     @Res() res: Response
   ): Promise<void> {
     sendFile(res, await this.orders.paymentAttachmentForOrder(id, paymentId, attachmentId));
+  }
+
+  /** "Salvar no Drive" (DT-112): comprovante do pedido, em "Comprovantes de pagamento". */
+  @Post('orders/:id/payments/:paymentId/attachments/:attachmentId/drive')
+  @HttpCode(200)
+  @RequirePermissions(
+    PERMISSIONS.ordersRead,
+    PERMISSIONS.filesReadRestricted,
+    PERMISSIONS.driveSave
+  )
+  async saveAttachmentToDrive(
+    @CurrentPrincipal() actor: Principal,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('paymentId', new ParseUUIDPipe()) paymentId: string,
+    @Param('attachmentId', new ParseUUIDPipe()) attachmentId: string,
+    @ReqMeta() meta: RequestMeta
+  ): Promise<DriveSaveResult> {
+    const file = await this.orders.paymentAttachmentForOrder(id, paymentId, attachmentId);
+    const customer = await this.orders.orderCustomer(id);
+
+    return this.drive.save(
+      actor,
+      {
+        kind: 'PAYMENT_RECEIPT',
+        sourceRef: attachmentId,
+        fileName: `pedido-${file.fileName}`,
+        mimeType: file.mimeType,
+        content: file.content,
+        subject: customer === null ? null : { kind: 'USER', id: customer }
+      },
+      meta
+    );
   }
 
   @Put('orders/:id/status')

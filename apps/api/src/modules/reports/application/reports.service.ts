@@ -80,6 +80,13 @@ function fixed(value: Money): string {
  * instante de geração, minimiza dados pessoais e deriva totais das fontes (Decimal).
  * Exportação CSV exige permissão própria e é auditada (DT-035).
  */
+export interface CsvExport {
+  readonly fileName: string;
+  readonly content: string;
+  /** O que vai para a auditoria: relatório, período, agrupamento e linhas. */
+  readonly summary: Record<string, string | number | null>;
+}
+
 @Injectable()
 export class ReportsService {
   constructor(
@@ -156,12 +163,8 @@ export class ReportsService {
   }
 
   /** Exportação: cabeçalho com relatório, período, fuso e geração; cada exportação é auditada. */
-  async exportCsv(
-    actor: Principal,
-    key: string,
-    query: ReportQuery,
-    meta: RequestMeta
-  ): Promise<{ fileName: string; content: string }> {
+  /** CSV do relatório, sem registrar nada: quem chama registra a exportação. */
+  async buildCsv(key: string, query: ReportQuery): Promise<CsvExport> {
     const report = await this.run(key, query);
     const header = [
       `# ${report.title}`,
@@ -181,27 +184,49 @@ export class ReportsService {
           : [])
       ]
     );
+    const suffix = report.period ? `${report.period.from}_${report.period.to}` : todayIn();
 
-    await this.audit.record({
-      actorUserId: actor.userId,
-      action: 'report.exported',
-      entityType: 'Report',
-      after: {
+    return {
+      fileName: `fenix-${report.key}-${suffix}.csv`,
+      content: CSV_BOM + [...header, body].join('\n'),
+      summary: {
         report: report.key,
         from: report.period?.from ?? null,
         to: report.period?.to ?? null,
         groupBy: query.groupBy ?? null,
         rows: report.rows.length
-      },
+      }
+    };
+  }
+
+  /** Auditoria da exportação: baixada no aparelho ou salva no Drive do clube (DT-110). */
+  async recordExport(
+    actor: Principal,
+    file: CsvExport,
+    destination: 'download' | 'drive',
+    meta: RequestMeta
+  ): Promise<void> {
+    await this.audit.record({
+      actorUserId: actor.userId,
+      action: 'report.exported',
+      entityType: 'Report',
+      after: file.summary,
+      metadata: { destination },
       meta
     });
+  }
 
-    const suffix = report.period ? `${report.period.from}_${report.period.to}` : todayIn();
+  async exportCsv(
+    actor: Principal,
+    key: string,
+    query: ReportQuery,
+    meta: RequestMeta
+  ): Promise<{ fileName: string; content: string }> {
+    const file = await this.buildCsv(key, query);
 
-    return {
-      fileName: `fenix-${report.key}-${suffix}.csv`,
-      content: CSV_BOM + [...header, body].join('\n')
-    };
+    await this.recordExport(actor, file, 'download', meta);
+
+    return { fileName: file.fileName, content: file.content };
   }
 
   private async athletes(): Promise<ReportTable> {

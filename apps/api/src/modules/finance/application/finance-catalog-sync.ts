@@ -1,6 +1,6 @@
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 
-import { PrismaService } from '../../../common/prisma/prisma.service';
+import { CATALOG_SYNC_TRANSACTION, PrismaService } from '../../../common/prisma/prisma.service';
 import { syncFinanceCatalog } from './finance-setup.service';
 
 /**
@@ -15,7 +15,10 @@ export class FinanceCatalogSync implements OnApplicationBootstrap {
 
   async onApplicationBootstrap(): Promise<void> {
     try {
-      await this.prisma.$transaction(async (tx) => syncFinanceCatalog(tx));
+      await this.prisma.$transaction(
+        async (tx) => syncFinanceCatalog(tx),
+        CATALOG_SYNC_TRANSACTION
+      );
     } catch (error) {
       this.logger.warn(
         `Plano financeiro não sincronizado agora: ${error instanceof Error ? error.name : 'erro'}.`

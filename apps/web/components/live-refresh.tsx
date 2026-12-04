@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 
 import { scheduleReload } from '../lib/realtime';
 
-export type LiveTopic = 'store' | 'tryouts';
+export type LiveTopic = 'store' | 'tryouts' | 'live';
 
 /**
  * Página pública ao vivo (DT-051): quando a API avisa que a loja (estoque, preço) ou as

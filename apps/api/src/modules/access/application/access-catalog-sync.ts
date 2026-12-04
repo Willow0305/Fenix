@@ -1,6 +1,6 @@
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 
-import { PrismaService } from '../../../common/prisma/prisma.service';
+import { CATALOG_SYNC_TRANSACTION, PrismaService } from '../../../common/prisma/prisma.service';
 import { syncAccessCatalog } from './roles.service';
 
 /**
@@ -17,7 +17,7 @@ export class AccessCatalogSync implements OnApplicationBootstrap {
 
   async onApplicationBootstrap(): Promise<void> {
     try {
-      await this.prisma.$transaction(async (tx) => syncAccessCatalog(tx));
+      await this.prisma.$transaction(async (tx) => syncAccessCatalog(tx), CATALOG_SYNC_TRANSACTION);
     } catch (error) {
       // Outra instância sincronizando ao mesmo tempo não impede a API de subir.
       this.logger.warn(

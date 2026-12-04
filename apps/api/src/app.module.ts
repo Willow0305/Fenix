@@ -13,6 +13,7 @@ import { ContentModule } from './modules/content/content.module';
 import { CampaignsModule } from './modules/campaigns/http/campaigns.controller';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { FinanceModule } from './modules/finance/finance.module';
+import { ImageConsentModule } from './modules/image-consent/http/image-consent.controller';
 import { MediaModule } from './modules/media/media.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PartnersModule } from './modules/partners/partners.module';
@@ -26,6 +27,8 @@ import { StoreModule } from './modules/store/store.module';
 import { CardsModule } from './modules/cards/http/cards.controller';
 import { PixModule } from './modules/pix/http/pix.controller';
 import { CardModule } from './modules/card/http/card.controller';
+import { LiveStreamsModule } from './modules/live/http/live-streams.controller';
+import { DriveModule } from './modules/drive/http/drive.controller';
 
 @Module({
   imports: [
@@ -64,7 +67,10 @@ import { CardModule } from './modules/card/http/card.controller';
     CardsModule,
     PixModule,
     CardModule,
-    AccountabilityModule
+    AccountabilityModule,
+    LiveStreamsModule,
+    DriveModule,
+    ImageConsentModule
   ]
 })
 export class AppModule {}

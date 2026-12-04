@@ -30,6 +30,7 @@ import {
 import { defined } from '../../../common/util/defined';
 import { PERMISSIONS } from '../../access/domain/permission-catalog';
 import { RequirePermissions } from '../../auth/http/auth.decorators';
+import { type DriveSaveResult, DriveService } from '../../drive/application/drive.service';
 import type { IncomingFile } from '../../media/application/media.service';
 import { UPLOAD_LIMITS } from '../../settings/http/settings.controller';
 import {
@@ -123,7 +124,8 @@ export class FinanceController {
     private readonly ledger: LedgerService,
     private readonly obligations: ObligationsService,
     private readonly closings: ClosingsService,
-    private readonly reports: FinanceReportsService
+    private readonly reports: FinanceReportsService,
+    private readonly drive: DriveService
   ) {}
 
   // ----- Cadastros -----
@@ -403,6 +405,35 @@ export class FinanceController {
     sendFile(res, await this.ledger.attachmentFile(id, attachmentId, actor));
   }
 
+  /** "Salvar no Drive" (DT-110): o comprovante, na pasta "Comprovantes do Caixa". */
+  @Post('transactions/:id/attachments/:attachmentId/drive')
+  @HttpCode(200)
+  @RequirePermissions(
+    PERMISSIONS.financeRead,
+    PERMISSIONS.filesReadRestricted,
+    PERMISSIONS.driveSave
+  )
+  async saveAttachmentToDrive(
+    @CurrentPrincipal() actor: Principal,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('attachmentId', new ParseUUIDPipe()) attachmentId: string,
+    @ReqMeta() meta: RequestMeta
+  ): Promise<DriveSaveResult> {
+    const file = await this.ledger.attachmentFile(id, attachmentId, actor);
+
+    return this.drive.save(
+      actor,
+      {
+        kind: 'FINANCIAL_ATTACHMENT',
+        sourceRef: attachmentId,
+        fileName: file.fileName,
+        mimeType: file.mimeType,
+        content: file.content
+      },
+      meta
+    );
+  }
+
   @Post('transfers')
   @ApiHeader(IDEMPOTENCY_HEADER)
   @RequirePermissions(PERMISSIONS.transactionsCreate, PERMISSIONS.transactionsConfirm)
@@ -521,7 +552,10 @@ export class FinanceController {
 @ApiBearerAuth()
 @Controller()
 export class FeesController {
-  constructor(private readonly fees: FeesService) {}
+  constructor(
+    private readonly fees: FeesService,
+    private readonly drive: DriveService
+  ) {}
 
   @Get('fee-plans')
   @RequirePermissions(PERMISSIONS.feesRead)
@@ -783,6 +817,33 @@ export class FeesController {
     @Res() res: Response
   ): Promise<void> {
     sendFile(res, await this.fees.paymentAttachment(actor, paymentId, attachmentId));
+  }
+
+  /** "Salvar no Drive" (DT-112): comprovante de mensalidade, em "Comprovantes de pagamento". */
+  @Post('payments/:paymentId/attachments/:attachmentId/drive')
+  @HttpCode(200)
+  @RequirePermissions(PERMISSIONS.feesRead, PERMISSIONS.filesReadRestricted, PERMISSIONS.driveSave)
+  async savePaymentAttachmentToDrive(
+    @CurrentPrincipal() actor: Principal,
+    @Param('paymentId', new ParseUUIDPipe()) paymentId: string,
+    @Param('attachmentId', new ParseUUIDPipe()) attachmentId: string,
+    @ReqMeta() meta: RequestMeta
+  ): Promise<DriveSaveResult> {
+    const file = await this.fees.paymentAttachment(actor, paymentId, attachmentId);
+    const athleteId = await this.fees.paymentAthlete(paymentId);
+
+    return this.drive.save(
+      actor,
+      {
+        kind: 'PAYMENT_RECEIPT',
+        sourceRef: attachmentId,
+        fileName: `mensalidade-${file.fileName}`,
+        mimeType: file.mimeType,
+        content: file.content,
+        subject: athleteId === null ? null : { kind: 'ATHLETE', id: athleteId }
+      },
+      meta
+    );
   }
 
   // ----- Área do atleta -----

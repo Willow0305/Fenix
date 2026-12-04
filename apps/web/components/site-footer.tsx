@@ -43,6 +43,9 @@ export function SiteFooter({ team }: { readonly team: PublicTeam }) {
             <li>
               <Link href="/privacidade">Política de privacidade</Link>
             </li>
+            <li>
+              <Link href="/autorizacao-de-imagem">Autorização de uso de imagem</Link>
+            </li>
             {/* Com os contatos fechados (elenco lotado, DT-107), o link sai do rodapé. */}
             {team.interestIntakeOpen === false ? null : (
               <li>

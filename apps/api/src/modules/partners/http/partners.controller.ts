@@ -31,6 +31,7 @@ import {
 import { defined } from '../../../common/util/defined';
 import { PERMISSIONS } from '../../access/domain/permission-catalog';
 import { Public, RequirePermissions } from '../../auth/http/auth.decorators';
+import { type DriveSaveResult, DriveService } from '../../drive/application/drive.service';
 import { sendFile } from '../../finance/http/finance.controller';
 import type { IncomingFile } from '../../media/application/media.service';
 import { UPLOAD_LIMITS } from '../../settings/http/settings.controller';
@@ -119,7 +120,8 @@ export class PartnersController {
     private readonly partners: PartnersService,
     private readonly professionals: ProfessionalsService,
     private readonly appointments: AppointmentsService,
-    private readonly settlements: SettlementsService
+    private readonly settlements: SettlementsService,
+    private readonly drive: DriveService
   ) {}
 
   // ---------- Público ----------
@@ -324,6 +326,33 @@ export class PartnersController {
     @Res() res: Response
   ): Promise<void> {
     sendFile(res, await this.partners.documentFile(actor, id, documentId, meta));
+  }
+
+  /** "Salvar no Drive" (DT-112): documento do parceiro, em "Documentos de parceiros". */
+  @Post('partners/:id/documents/:documentId/drive')
+  @ApiBearerAuth()
+  @HttpCode(200)
+  @RequirePermissions(PERMISSIONS.partnerDocumentsRead, PERMISSIONS.driveSave)
+  async saveDocumentToDrive(
+    @CurrentPrincipal() actor: Principal,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('documentId', new ParseUUIDPipe()) documentId: string,
+    @ReqMeta() meta: RequestMeta
+  ): Promise<DriveSaveResult> {
+    const file = await this.partners.documentFile(actor, id, documentId, meta);
+
+    return this.drive.save(
+      actor,
+      {
+        kind: 'PARTNER_DOCUMENT',
+        sourceRef: documentId,
+        fileName: file.fileName,
+        mimeType: file.mimeType,
+        content: file.content,
+        subject: { kind: 'PARTNER', id }
+      },
+      meta
+    );
   }
 
   // ---------- Profissionais e serviços ----------

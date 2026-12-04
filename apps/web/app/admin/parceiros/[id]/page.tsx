@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { ImageUpload } from '../../../../components/image-upload';
+import { SaveToDrive } from '../../../../components/save-to-drive';
 import {
   Alert,
   ConfirmDialog,
@@ -117,6 +118,7 @@ function DocumentsPanel({
               >
                 Abrir
               </button>
+              <SaveToDrive path={`/partners/${partner.id}/documents/${doc.id}/drive`} size="sm" />
               <button type="button" className="btn btn-link" onClick={() => setRemoving(doc.id)}>
                 Remover
               </button>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { SaveToDrive } from '../../../components/save-to-drive';
 import { Alert, Empty, Loading, PageHeader, SelectField, TextField } from '../../../components/ui';
 import { errorMessage } from '../../../lib/api-client';
 import { useAuth } from '../../../lib/auth-context';
@@ -89,14 +90,23 @@ export default function ReportsPage() {
         description="Números do clube por período, para consultar e exportar."
         actions={
           can('reports.export') ? (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={!report.data}
-              onClick={() => void exportCsv()}
-            >
-              Exportar CSV
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={!report.data}
+                onClick={() => void exportCsv()}
+              >
+                Exportar CSV
+              </button>
+              {/* O mesmo CSV, na pasta "Relatórios" do Drive do clube (DT-110). */}
+              <SaveToDrive
+                key={JSON.stringify([key, query])}
+                path={`/reports/${key}/drive`}
+                query={query}
+                disabled={!report.data}
+              />
+            </>
           ) : undefined
         }
       />
