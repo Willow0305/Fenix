@@ -14,6 +14,7 @@ import {
   usesSummary
 } from '../lib/image-consent-types';
 import { useResource } from '../lib/use-resource';
+import { LegalText } from './legal-text';
 import { Alert, ConfirmDialog, ErrorSummary, useSubmit } from './ui';
 
 /**
@@ -83,7 +84,7 @@ export function MyImageAuthorization() {
         <form className="stack" onSubmit={(event) => void accept.submit(event)}>
           <details>
             <summary>Ler o termo (versão {data.term.version})</summary>
-            <div className="prose">{data.term.content}</div>
+            <LegalText content={data.term.content} level={3} />
           </details>
           <ErrorSummary error={accept.error} />
           <fieldset className="form-section">

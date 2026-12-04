@@ -3148,6 +3148,387 @@ details.collapsible {
   }
 }
 
+// Texto jurídico formatado (DT-113): títulos numerados, listas e parágrafos dos termos.
+.legal-text {
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  h2,
+  h3,
+  h4 {
+    margin: 1.75rem 0 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+
+  h3 + h4,
+  h2 + h3 {
+    margin-top: 0.75rem;
+  }
+
+  h4 {
+    margin-top: 1.25rem;
+    font-size: 1rem;
+  }
+
+  p,
+  ul {
+    margin: 0 0 0.75rem;
+    line-height: 1.65;
+  }
+
+  ul {
+    padding-left: 1.25rem;
+  }
+
+  li + li {
+    margin-top: 0.25rem;
+  }
+}
+
+// Folha para imprimir e assinar (DT-113): A4 na tela e no papel.
+.print-page {
+  --sheet-ink: var(--color-text);
+  --sheet-line: #b9b6c0;
+  --sheet-muted: var(--color-text-muted);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  justify-items: center;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  background: #eceaef;
+  min-height: 100dvh;
+}
+
+.print-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 210mm);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(11 6 19 / 8%);
+
+  p {
+    max-width: 60ch;
+  }
+}
+
+.form-sheet {
+  width: min(100%, 210mm);
+  padding: 16mm 16mm 14mm;
+  background: #fff;
+  color: var(--sheet-ink);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 3px rgb(11 6 19 / 10%),
+    0 12px 32px rgb(11 6 19 / 10%);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+
+  h2 {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-primary-dark);
+  }
+
+  .legal-text {
+    max-width: none;
+
+    h3,
+    h4 {
+      margin: 1rem 0 0.25rem;
+      font-size: 0.95rem;
+      break-after: avoid;
+    }
+
+    p,
+    ul {
+      margin-bottom: 0.5rem;
+      line-height: 1.55;
+    }
+  }
+
+  @media (width <= 40rem) {
+    padding: var(--space-6) var(--space-4);
+  }
+}
+
+.form-sheet-header {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding-bottom: var(--space-3);
+  border-bottom: 3px solid var(--color-primary);
+}
+
+.form-sheet-club {
+  display: grid;
+  flex: 1;
+  gap: 0.1rem;
+  min-width: 0;
+  font-size: 0.85rem;
+  color: var(--sheet-muted);
+
+  strong {
+    font-size: 1.05rem;
+    color: var(--sheet-ink);
+  }
+}
+
+.form-sheet-version {
+  display: grid;
+  gap: 0.1rem;
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--sheet-muted);
+  white-space: nowrap;
+}
+
+.form-sheet-title {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: 1.75rem;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.form-sheet-lead {
+  margin: 0 0 var(--space-6);
+  max-width: 62ch;
+  color: var(--color-text-subtle);
+}
+
+.form-sheet-section {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.form-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+
+  @media (width <= 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form-sheet-field {
+  display: grid;
+  gap: 0.15rem;
+
+  &.wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.form-sheet-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--sheet-muted);
+}
+
+// Linha para escrever à mão, ou o dado já preenchido pelo sistema.
+.form-sheet-value {
+  min-height: 1.9rem;
+  padding: 0.35rem 0 0.15rem;
+  border-bottom: 1px solid var(--sheet-line);
+  font-weight: 600;
+}
+
+.form-sheet-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+  margin-bottom: var(--space-4);
+}
+
+.form-sheet-option {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.form-sheet-box {
+  display: inline-block;
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 1.5px solid var(--sheet-ink);
+  border-radius: 2px;
+}
+
+.form-sheet-hint {
+  margin: -0.25rem 0 var(--space-3);
+  font-size: 0.85rem;
+  color: var(--sheet-muted);
+}
+
+.form-sheet-uses {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.55rem 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  thead th {
+    padding-top: 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--sheet-muted);
+    border-bottom: 1px solid var(--sheet-line);
+  }
+
+  tbody th {
+    font-weight: 500;
+    white-space: normal;
+  }
+
+  th:not(:first-child),
+  td {
+    width: 3.5rem;
+    text-align: center;
+  }
+}
+
+.form-sheet-signatures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-6);
+  margin-top: 3rem;
+
+  @media (width <= 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Assinatura: espaço livre em cima, linha e o rótulo embaixo.
+.form-sheet-signature {
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--sheet-ink);
+  font-size: 0.78rem;
+  color: var(--sheet-muted);
+
+  &:first-child {
+    grid-column: 1 / -1;
+    width: min(100%, 60%);
+  }
+}
+
+.form-sheet-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  justify-content: space-between;
+  margin-top: var(--space-6);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.72rem;
+  color: var(--sheet-muted);
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+
+  .print-page {
+    display: block;
+    padding: 0;
+    background: none;
+    min-height: 0;
+  }
+
+  .form-sheet {
+    width: auto;
+    padding: 0;
+    box-shadow: none;
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .form-sheet-title {
+    margin-top: 5mm;
+    font-size: 17pt;
+  }
+
+  // O termo em duas colunas cabe em menos folhas sem diminuir a letra.
+  .form-sheet-term .legal-text {
+    column-count: 2;
+    column-gap: 8mm;
+    font-size: 9.5pt;
+
+    h3,
+    h4 {
+      break-inside: avoid;
+    }
+  }
+
+  .form-sheet-keep {
+    break-inside: avoid;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  // Na folha, nome ocupa duas colunas e o resto uma: a identificação cabe em poucas linhas.
+  .form-sheet-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3mm 6mm;
+  }
+
+  .form-sheet-field.wide {
+    grid-column: span 2;
+  }
+
+  .form-sheet-value {
+    min-height: 7mm;
+  }
+
+  .form-sheet-section {
+    padding: 3mm 0;
+  }
+
+  .form-sheet-lead {
+    margin-bottom: 3mm;
+  }
+
+  .form-sheet-options {
+    margin-bottom: 3mm;
+  }
+
+  .form-sheet-signatures {
+    margin-top: 14mm;
+    gap: 14mm 8mm;
+  }
+}
+
 // Título de item em lista (categoria do fórum, seletiva): link na cor do texto.
 .list-title {
   margin: 0;

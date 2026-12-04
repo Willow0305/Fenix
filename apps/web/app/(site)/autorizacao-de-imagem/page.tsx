@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Icon } from '../../../components/icon';
+import { LegalText } from '../../../components/legal-text';
 import { LegalVersionNote } from '../../../components/legal-version';
 import { IMAGE_USE_LABELS, IMAGE_USES, type ImageTerm } from '../../../lib/image-consent-types';
 import { serverGet } from '../../../lib/server-api';
@@ -52,8 +53,12 @@ export default async function ImageAuthorizationPage() {
           Termo
         </h2>
         {term ? <LegalVersionNote version={term} /> : null}
-        <div className="card prose">
-          {term?.content ?? 'O termo não pôde ser carregado agora. Tente de novo mais tarde.'}
+        <div className="card">
+          {term ? (
+            <LegalText content={term.content} level={3} />
+          ) : (
+            <p className="m-0">O termo não pôde ser carregado agora. Tente de novo mais tarde.</p>
+          )}
         </div>
       </section>
 

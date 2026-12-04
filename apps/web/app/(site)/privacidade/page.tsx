@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { LegalText } from '../../../components/legal-text';
 import { LegalVersionNote } from '../../../components/legal-version';
 import { getPublicTeam } from '../../../lib/server-api';
 
@@ -20,7 +21,9 @@ export default async function PrivacyPage() {
     <div className="container stack pt-xl">
       <h1>Política de privacidade</h1>
       {team.privacyPolicy ? <LegalVersionNote version={team.legalVersions?.privacyPolicy} /> : null}
-      <div className="card prose">{team.privacyPolicy ?? DEFAULT_POLICY}</div>
+      <div className="card">
+        <LegalText content={team.privacyPolicy ?? DEFAULT_POLICY} />
+      </div>
     </div>
   );
 }
