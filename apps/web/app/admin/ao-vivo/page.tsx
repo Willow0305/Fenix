@@ -100,7 +100,12 @@ export default function AdminLivePage() {
       eventId: stream.event?.id ?? '',
       scheduledFor: toLocalInput(stream.scheduledFor)
     });
-    document.getElementById('form-transmissao')?.scrollIntoView({ behavior: 'smooth' });
+    // Sem animação para quem pediu menos movimento; o foco vai junto, para quem usa teclado.
+    const form = document.getElementById('form-transmissao');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    form?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    form?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
   }
 
   const eventOptions = [

@@ -15,7 +15,7 @@ import {
 } from '../lib/image-consent-types';
 import { useResource } from '../lib/use-resource';
 import { LegalText } from './legal-text';
-import { Alert, ConfirmDialog, ErrorSummary, useSubmit } from './ui';
+import { Alert, ConfirmDialog, ErrorSummary, Skeleton, useSubmit } from './ui';
 
 /**
  * Uso de imagem na área do atleta (DT-111). Maior de idade autoriza, muda os usos ou retira
@@ -45,7 +45,19 @@ export function MyImageAuthorization() {
   });
 
   if (!data) {
-    return null;
+    return (
+      <section className="card stack" aria-labelledby="uso-de-imagem">
+        <h2 id="uso-de-imagem">Uso da sua imagem</h2>
+        {consent.error ? (
+          <Alert kind="error">
+            Não foi possível carregar sua autorização de uso de imagem. Recarregue a página para
+            tentar de novo.
+          </Alert>
+        ) : (
+          <Skeleton lines={2} />
+        )}
+      </section>
+    );
   }
 
   const current = data.current;

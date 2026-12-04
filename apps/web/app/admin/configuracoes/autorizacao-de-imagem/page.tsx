@@ -15,6 +15,7 @@ import { api } from '../../../../lib/api-client';
 import { useAuth } from '../../../../lib/auth-context';
 import { formatDateTime } from '../../../../lib/format';
 import type { ImageTerm } from '../../../../lib/image-consent-types';
+import { LEGAL_TEXT_FORMAT_HINT } from '../../../../lib/legal-text';
 import { useResource } from '../../../../lib/use-resource';
 
 /**
@@ -84,7 +85,7 @@ export default function ImageTermSettingsPage() {
             maxLength={30000}
             required
             readOnly={!editable}
-            hint={`Ao publicar uma alteração, ela vira a versão ${term.data.version + 1}. Os usos que a pessoa marca (site e redes, transmissões, nome junto da imagem) e as assinaturas são impressos pelo sistema, fora deste texto.`}
+            hint={`${LEGAL_TEXT_FORMAT_HINT} Ao publicar uma alteração, ela vira a versão ${term.data.version + 1}. Os usos que a pessoa marca (site e redes, transmissões, nome junto da imagem) e as assinaturas são impressos pelo sistema, fora deste texto.`}
             value={content}
             onChange={(event) => setContent(event.target.value)}
             error={publish.fieldError('content')}

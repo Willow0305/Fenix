@@ -9,6 +9,10 @@ export type LegalBlock =
   | { readonly kind: 'paragraph'; readonly lines: readonly string[] }
   | { readonly kind: 'list'; readonly items: readonly string[] };
 
+/** Dica para quem edita estes textos no painel: as marcas que viram título e lista. */
+export const LEGAL_TEXT_FORMAT_HINT =
+  'Linha como "1. Título", sem ponto final, vira título; linha começando com "- " vira item de lista; linha em branco separa parágrafos.';
+
 /** Título numerado é curto e não termina como frase: "3. Onde a imagem pode aparecer". */
 const NUMBERED_HEADING = /^(\d+(?:\.\d+)*)\.?\s+(\S.*)$/;
 const MARKDOWN_HEADING = /^(#{1,3})\s+(\S.*)$/;

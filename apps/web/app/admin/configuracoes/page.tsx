@@ -18,6 +18,7 @@ import { ImageGalleryManager } from '../../../components/image-gallery-manager';
 import type { AdminTeam, BrandContext, LegalVersion } from '../../../lib/api-types';
 import { useAuth } from '../../../lib/auth-context';
 import { formatDateTime } from '../../../lib/format';
+import { LEGAL_TEXT_FORMAT_HINT } from '../../../lib/legal-text';
 import { useResource } from '../../../lib/use-resource';
 
 const BRAND_CONTEXTS: { context: BrandContext; label: string }[] = [
@@ -47,9 +48,11 @@ type PublicForm = {
 
 /** Cada alteração salva vira uma nova versão, aceita no cadastro e por quem já tem conta (DT-089, DT-094). */
 function legalHint(version: LegalVersion | null | undefined): string {
-  return version
+  const versionHint = version
     ? `Em vigor: versão ${version.version}. Ao salvar uma alteração, ela vira a versão ${version.version + 1}: os novos cadastros passam a aceitá-la, e quem já tem conta precisa aceitá-la para continuar.`
     : 'Ao salvar o texto, ele vira a versão 1: aceita em cada novo cadastro e por quem já tem conta, no próximo acesso.';
+
+  return `${LEGAL_TEXT_FORMAT_HINT} ${versionHint}`;
 }
 
 function toForm(team: AdminTeam): PublicForm {

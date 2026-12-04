@@ -90,6 +90,7 @@ function DrivePanel() {
     ...(search.trim() ? { q: search.trim() } : {}),
     ...(subjectId ? { subjectId } : {})
   });
+  const filtered = kind !== '' || search.trim() !== '' || subjectId !== undefined;
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState<DriveUploadRow | null>(null);
   const [manual, setManual] = useState(false);
@@ -285,7 +286,26 @@ function DrivePanel() {
         {uploads.error ? <Alert kind="error">{uploads.error}</Alert> : null}
         {uploads.loading && !uploads.data ? <Loading /> : null}
         {uploads.data && uploads.data.data.length === 0 ? (
-          <Empty>Nenhum documento salvo no Drive ainda.</Empty>
+          filtered ? (
+            <Empty>
+              <p className="m-0">Nenhum documento com esses filtros.</p>
+              <p className="m-0">
+                <Link
+                  href="/admin/configuracoes/google-drive"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setKind('');
+                    setSearch('');
+                    setPage(1);
+                  }}
+                >
+                  Limpar filtros
+                </Link>
+              </p>
+            </Empty>
+          ) : (
+            <Empty>Nenhum documento salvo no Drive ainda.</Empty>
+          )
         ) : null}
         {uploads.data && uploads.data.data.length > 0 ? (
           <div className="table-wrap">

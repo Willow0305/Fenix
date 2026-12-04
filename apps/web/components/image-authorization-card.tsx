@@ -49,6 +49,7 @@ export function ImageAuthorizationCard({
   const [registering, setRegistering] = useState(false);
   const [revoking, setRevoking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [signerName, setSignerName] = useState('');
   // Atleta maior: o termo pode ter sido assinado pelo responsável antes dos 18 anos.
   const [signer, setSigner] = useState<ImageSigner>('ATHLETE');
@@ -108,6 +109,7 @@ export function ImageAuthorizationCard({
     <section className="card stack" aria-labelledby="imagem">
       <h2 id="imagem">Uso de imagem</h2>
       {notice ? <Alert kind="success">{notice}</Alert> : null}
+      {fileError ? <Alert kind="error">{fileError}</Alert> : null}
       {current ? (
         <div className="stack gap-xs">
           <p className="m-0">
@@ -131,13 +133,18 @@ export function ImageAuthorizationCard({
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  onClick={() =>
+                  onClick={() => {
+                    setFileError(null);
                     void openProtectedFile(
                       `/athletes/${athleteId}/image-authorizations/${current.id}/file`
                     ).catch((error: unknown) =>
-                      setNotice(error instanceof Error ? error.message : 'Não foi possível abrir.')
-                    )
-                  }
+                      setFileError(
+                        error instanceof Error
+                          ? error.message
+                          : 'Não foi possível abrir o termo assinado. Tente de novo.'
+                      )
+                    );
+                  }}
                 >
                   <Icon name="file-earmark-text" /> Ver termo assinado
                 </button>

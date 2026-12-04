@@ -19,6 +19,15 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - `docs/32` e `docs/33` apontam para as novas versões em `docs/juridico/`.
 - a folha do termo de imagem segue a identidade visual (`docs/12`): títulos das seções em Barlow Condensed, sem caixa alta e sem vermelho; filete fino preto no cabeçalho, no lugar da borda vermelha grossa; fundo, bordas e cantos com os tokens do site; textos pequenos com pelo menos 0,75rem. Os títulos principais dos textos jurídicos no site também passam a usar a fonte de título.
 
+#### Corrigido
+
+- "Ao vivo" no menu do site agora aparece destacado, com o ponto vermelho parado e o texto claro; antes o estilo do menu escondia o ponto (DT-109).
+- Ao vivo (painel): "Editar" leva o foco ao formulário e não anima a rolagem para quem pediu menos movimento no aparelho.
+- Ficha do atleta: quando "Ver termo assinado" falha, o aviso é de erro, e não mais um aviso verde de sucesso.
+- Minha conta → Atleta: "Uso da sua imagem" mostra carregamento e, se falhar, um aviso de erro, em vez de sumir.
+- Google Drive (painel): com filtro ligado e nada encontrado, a lista diz "Nenhum documento com esses filtros." e oferece "Limpar filtros".
+- Os campos de termos, política e termo de imagem nas configurações explicam que "1. Título" sem ponto final vira título e "- " vira item de lista (DT-113).
+
 ### Autorização de uso de imagem e mais documentos no Drive (2026-12-04)
 
 #### Adicionado

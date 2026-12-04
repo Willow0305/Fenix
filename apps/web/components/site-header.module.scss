@@ -165,31 +165,24 @@
   }
 }
 
-/* "Ao vivo" só aparece com transmissão no ar (DT-109). */
-.live {
-  display: inline-flex;
+/*
+ * "Ao vivo" só aparece com transmissão no ar (DT-109). O seletor repete o do menu
+ * (`.nav a:not(.btn)`) para vencê-lo. O texto fica claro, porque vermelho sobre o fundo escuro dá
+ * 3,5:1 e não passa nos 4,5:1. O ponto vermelho é a marca, parado: piscar sem parar exigiria
+ * um botão de pausa.
+ */
+.nav a.live:not(:global(.btn)) {
+  display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-primary);
   font-weight: 700;
 }
 
 .liveDot {
+  display: inline-block;
+  flex: none;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
   background: var(--color-primary);
-  animation: live-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes live-pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .liveDot {
-    animation: none;
-  }
 }
