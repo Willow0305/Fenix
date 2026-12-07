@@ -6,6 +6,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não publicado]
 
+### Avisos de segurança das dependências (2026-12-07)
+
+#### Segurança
+
+- `npm audit` passa de 33 avisos (1 crítico, 4 altos) para nenhum. Os avisos estavam nas ferramentas de desenvolvimento, teste e linha de comando (`cross-spawn`, `ws`, `effect`, `minimatch`, `glob`), não no código que roda em produção (DT-124).
+- `eslint` 10.15.0, `jest` 30.5.2, `typescript-eslint` 8.74.0 e `@nestjs/cli` 12.0.15. Os pacotes que essas versões ainda não corrigem são fixados na versão corrigida pelo `overrides` da raiz. Depois do `git pull`, rode `npm ci` com o servidor parado.
+
+#### Corrigido
+
+- os testes ponta a ponta que conferem avisos ignoram de vez a cópia do leitor de tela. Ela fica com 1 px, e o filtro "só o visível" ainda a encontrava de vez em quando.
+
 ### Next.js 16.4.6 e testes ponta a ponta (2026-12-07)
 
 #### Segurança

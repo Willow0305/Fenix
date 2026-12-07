@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { type APIRequestContext, expect, type Page } from '@playwright/test';
+import { type APIRequestContext, expect, type Locator, type Page } from '@playwright/test';
 import { Client } from 'pg';
 
 // Ambiente compartilhado com os scripts CommonJS do E2E (env.cjs).
@@ -255,4 +255,13 @@ export async function sql(
   } finally {
     await client.end();
   }
+}
+
+/**
+ * Texto que a pessoa vê na tela. O anunciador do leitor de tela (DT-106) repete avisos numa
+ * região `.visually-hidden` por alguns segundos; o Playwright a conta como visível (1 px), então
+ * `filter({ visible: true })` não basta: a região é excluída pela classe.
+ */
+export function shownText(page: Page, text: string | RegExp): Locator {
+  return page.getByText(text).and(page.locator(':not(.visually-hidden)'));
 }

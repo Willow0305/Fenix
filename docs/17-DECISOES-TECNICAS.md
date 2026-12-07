@@ -2658,5 +2658,43 @@ A 16.4.2 estava nas faixas de sete avisos de segurança moderados do Next.js (GH
 
 - quem já tem o projeto roda `npm ci` depois do `git pull`, com o servidor de desenvolvimento parado (no Windows, o binário do Next em uso não pode ser trocado);
 - validado numa instalação limpa: `npm run check` e a suíte E2E (as duas falhas restantes são da `PEN-085`, anteriores a esta mudança);
-- o `npm audit` ainda aponta 33 avisos em outras dependências (1 crítico, 4 altos), fora do escopo desta decisão.
+- o `npm audit` ainda aponta 33 avisos em outras dependências (1 crítico, 4 altos), fora do escopo desta decisão; foram tratados na `DT-124`.
 
+
+## DT-124 — Avisos do `npm audit` nas ferramentas de desenvolvimento
+
+- **Estado:** Aceita; implementada em 2026-12-07
+- **Data:** 2026-12-07
+- **Aprovador:** responsável do projeto ("resolva essas vulnerabilidades")
+
+### Contexto
+
+Depois da `DT-123`, o `npm audit` apontava 33 avisos (1 crítico, 4 altos, 28 moderados). Todos vinham de cinco pacotes, quase sempre como dependência de ferramentas de desenvolvimento, teste e linha de comando, e não do código que roda em produção:
+
+| Pacote | Versão vulnerável | Aviso | Quem trazia |
+| --- | --- | --- | --- |
+| `cross-spawn` | 7.0.6 | GHSA-ghv9-86vm-4v8m (crítico), GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f (altos): injeção de comando e de argumentos no Windows | `dotenv-cli`, `eslint`, `jest` (`execa`), `prisma` |
+| `ws` | 8.21.1 | GHSA-37g9-w4hg-h9qr (alto) | `jsdom`, do ambiente de testes do web |
+| `effect` | ≤ 3.22.0 | GHSA-7589-6fvf-x4pw (alto) | `@prisma/config`, da CLI do Prisma 7.10.1 |
+| `minimatch` | ≤ 11.0.7 | GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4 (moderados) | `eslint`, `typescript-eslint`, `@nestjs/cli`, `glob` |
+| `glob` | ≤ 14.0.5 | GHSA-3g3m-2fjr-6pw4, GHSA-c6wh-w8c3-cv3g (moderados) | `jest`, `test-exclude` |
+
+Os outros 28 avisos eram os pacotes que dependem desses cinco (`jest`, `eslint`, `typescript-eslint`, `@nestjs/cli`, `prisma`, `ts-jest`).
+
+O `npm audit fix --force` propunha rebaixar o Prisma para a 6.12 e o `ts-jest`, o que a `DT-019` proíbe: seria trocar de linha principal e perder recursos usados pelo projeto.
+
+### Decisão
+
+- **atualizar as ferramentas na mesma linha principal:** `eslint` 10.7.0 → 10.15.0, `jest` 30.4.2 → 30.5.2, `typescript-eslint` 8.65.0 → 8.74.0 e `@nestjs/cli` 12.0.8 → 12.0.15;
+- **`overrides` na raiz para o que as versões novas ainda não trazem:** `cross-spawn` 7.1.2, `effect` 3.22.5, `glob` 14.0.6 e `minimatch` 11.0.10. O Prisma 7.10.1, a última 7, fixa `effect` 3.20.0, e o Prisma 8 só existe como versão candidata;
+- **`ws` sem override:** o `jsdom` pede `^8.18.0`, e a resolução normal já leva à 8.23.1, corrigida;
+- **`cross-spawn` 7.1.2, não 7.1.1:** a 7.1.1, primeira versão corrigida, faz o `npm` chamado pelo `dotenv-cli` falhar no Windows (`Cannot find module ...\node_modules\npm\bin\npm-cli.js`), o que quebra `test:integration`, `db:*` e `e2e`. A 7.1.2, publicada quatro horas depois, corrige isso;
+- **exceções ao prazo de 14 dias para versões novas:** `cross-spawn` 7.1.2 (de 2026-11-29) e `minimatch` 11.0.10 (de 2026-11-30) são as primeiras versões corrigidas. Esperar significaria manter um aviso crítico em aberto. A `minimatch` 11.0.11, de hoje, ficou de fora;
+- `glob` 14 e `minimatch` 11 mantêm a mesma API usada pelos pacotes que as recebem pelo override. O `test-exclude`, que pede `minimatch` `^10`, só é carregado na cobertura de testes, que o projeto não usa.
+
+### Consequências
+
+- `npm audit`: 0 avisos;
+- quem já tem o projeto roda `npm ci` depois do `git pull`, com o servidor de desenvolvimento parado (como na `DT-123`);
+- validado numa instalação limpa (`npm ci`): `npm run check` (lint, tipos, 749 testes e build), `prisma validate`, `prisma migrate status`, `npm run test:integration` (312 testes) e a suíte E2E (126 passaram; falharam o tempo real do Caixa, da `PEN-085`, e uma conferência de aviso da prestação de contas, corrigida no próprio teste: o anunciador do leitor de tela fica com 1 px e o Playwright o conta como visível, então os testes passam a usar `shownText`, que exclui a classe `visually-hidden`);
+- os overrides de `cross-spawn`, `effect`, `glob` e `minimatch` saem quando `dotenv-cli`, `prisma`, `jest` e `test-exclude` passarem a trazer versões corrigidas e uma instalação limpa confirmar isso.
