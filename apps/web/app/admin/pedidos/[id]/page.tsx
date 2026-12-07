@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Fragment, useState } from 'react';
 
@@ -25,7 +24,6 @@ import { useIdempotencyKey } from '../../../../lib/idempotency';
 import { orderNext, ORDER_STATUS, type Order, type OrderStatus } from '../../../../lib/store-types';
 import { useResource } from '../../../../lib/use-resource';
 import { ContactActions } from '../../../../components/contact-actions';
-import { Icon } from '../../../../components/icon';
 import { DeliveryProof } from '../../../../components/delivery-proof';
 import { DispatchPanel } from '../../../../components/dispatch-panel';
 
@@ -84,9 +82,6 @@ export default function OrderAdminPage() {
               who="cliente"
               subject={`Pedido ${o.orderNumber} — Fênix Vôlei`}
             />
-            <Link href="/admin/pedidos">
-              <Icon name="arrow-left" /> Voltar
-            </Link>
           </>
         }
       />

@@ -111,11 +111,6 @@ function DrivePanel() {
       <PageHeader
         title="Google Drive"
         description="Guarde no Drive do clube os documentos que o sistema gera."
-        actions={
-          <Link href="/admin/configuracoes" className="btn btn-secondary">
-            Voltar às configurações
-          </Link>
-        }
       />
 
       {denied ? (

@@ -2613,3 +2613,27 @@ Os termos de uso e a política de privacidade eram rascunhos 0.1 (`docs/32`, `do
 - a declaração do responsável e os avisos curtos continuam fixos no código: depois da revisão, a mudança é feita no código;
 - se um Markdown do pacote mudar, o .docx precisa ser gerado de novo antes de entregar;
 - testes: `legal-text.spec.tsx` (títulos, subtítulos, listas, parágrafos, item numerado que é frase, texto sem marcas e nível dos títulos).
+
+## DT-122 — Link "Voltar" em todas as páginas
+
+- **Estado:** Aceita; implementada em 2026-12-07
+- **Data:** 2026-12-07
+- **Aprovador:** responsável do projeto ("muitas páginas não possuem o botão de voltar, sendo necessário usar o do navegador para isso. corrija isso")
+
+### Contexto
+
+Das 108 páginas, só 17 tinham um jeito de voltar, e cada uma de um jeito: no painel, "Voltar" entre as ações do cabeçalho, à direita; no site, links com seta à esquerda, ora com chevron, ora com seta, com textos como "Eventos" ou "Meus pedidos". Nas outras, inclusive nas subpáginas do Caixa, das configurações e da afiliação, só o botão do navegador voltava; no celular o menu lateral do painel fica escondido, e quem chegava por um link direto, um QR ou uma nova aba não tinha histórico para voltar.
+
+### Decisão
+
+- **um lugar só:** o link fica no topo do conteúdo, à esquerda, acima do título, em todas as páginas menos o Início (`/`) e o Painel (`/admin`), as páginas iniciais de cada área. É posto pelos layouts (`(site)/layout.tsx` e `AdminShell`), não por cada página; no site fica na largura do conteúdo, como faixa da página, mesmo quando a coluna do texto é mais estreita;
+- **destino pela hierarquia dos endereços** (`lib/back-navigation.ts`): sobe pelos segmentos até a primeira página conhecida (`/admin/atletas/1` → `/admin/atletas`; `/validar/x` → `/`), e o texto diz o destino ("Voltar aos atletas", "Voltar ao Caixa Fênix"), porque leitores de tela navegam pela lista de links. "Recuperar senha" e "Redefinir senha" voltam para Entrar;
+- **histórico só quando é seguro** (`components/back-link.tsx`): o link é um link de verdade (abre em nova aba com Ctrl/Cmd); no clique simples, se a página anterior da aba é o próprio destino, usa o histórico do navegador, que devolve a lista com os filtros e a rolagem de antes (`docs/29`); senão navega pelo link;
+- **páginas com destino próprio:** o tópico do fórum volta para a categoria dele, o serviço de parceiro para o parceiro, o carrinho mostra "Continuar comprando" e as folhas para imprimir voltam para quem as abriu (ficha do atleta, carteirinhas ou termo no site), na barra que não sai no papel. O produto da loja mantém o caminho "Loja / categoria / produto";
+- os links "Voltar" que já existiam nas páginas foram retirados, para não haver dois.
+
+### Consequências
+
+- página nova ganha o link sozinha; se ela for destino de outras, o texto entra em `BACK_LABELS`. O teste `back-navigation.spec.ts` lê todas as páginas de `app/` e falha se alguma ficar sem jeito de voltar, se o destino não existir ou se uma página "com destino próprio" não mostrar o link;
+- seletores de teste ponta a ponta que procuram links por parte do nome podem achar também o "Voltar …"; use o nome exato;
+- a área de toque do link cresce por pseudo-elemento, sem mudar o espaçamento; o link some na impressão.

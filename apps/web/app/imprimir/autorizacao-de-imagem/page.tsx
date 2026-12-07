@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { BackLink } from '../../../components/back-link';
 import { BrandLogo } from '../../../components/brand-logo';
 import { Icon } from '../../../components/icon';
 import { LegalText } from '../../../components/legal-text';
@@ -66,11 +66,11 @@ function ImageAuthorizationForm() {
   const params = useSearchParams();
   const { can } = useAuth();
   const athleteId = params.get('atleta');
+  // Aberto pela ficha: volta para ela; aberto pelo site, para o termo no site.
+  const fromRecord = athleteId !== null && UUID.test(athleteId) && can('athletes.read');
   const term = useResource<ImageTerm>('/public/image-authorization-term');
   const team = useResource<PublicTeam>('/public/team');
-  const athlete = useResource<AthleteDetail>(
-    athleteId && UUID.test(athleteId) && can('athletes.read') ? `/athletes/${athleteId}` : null
-  );
+  const athlete = useResource<AthleteDetail>(fromRecord ? `/athletes/${athleteId}` : null);
 
   if (!term.data) {
     return term.error ? <Alert kind="error">{term.error}</Alert> : <Loading />;
@@ -85,6 +85,13 @@ function ImageAuthorizationForm() {
     <div className="print-page">
       <div className="print-toolbar no-print">
         <div className="stack gap-xs">
+          <div>
+            {fromRecord ? (
+              <BackLink href={`/admin/atletas/${athleteId}`} label="Voltar à ficha do atleta" />
+            ) : (
+              <BackLink href="/autorizacao-de-imagem" label="Voltar ao termo de uso de imagem" />
+            )}
+          </div>
           <strong>Como usar</strong>
           <p className="muted m-0">
             Imprima, marque SIM ou NÃO em cada uso e assine. Para atleta menor de 18 anos, quem
@@ -93,9 +100,6 @@ function ImageAuthorizationForm() {
           </p>
         </div>
         <div className="row">
-          <Link href="/autorizacao-de-imagem" className="btn btn-secondary">
-            Ler no site
-          </Link>
           <button type="button" className="btn btn-primary" onClick={() => window.print()}>
             <Icon name="printer" /> Imprimir
           </button>

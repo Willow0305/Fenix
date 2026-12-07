@@ -31,7 +31,6 @@ import {
 import { useResource } from '../../../../lib/use-resource';
 import type { Page } from '../../../../lib/api-types';
 import { COMMISSION_TYPE, type Partner } from '../../../../lib/partner-types';
-import { Icon } from '../../../../components/icon';
 import { ProductImagesManager } from '../../../../components/product-images-manager';
 import { PersonalizationFieldsManager } from '../../../../components/personalization-fields-manager';
 
@@ -281,9 +280,6 @@ export default function ProductAdminPage() {
                 Ver na loja
               </Link>
             ) : null}
-            <Link href="/admin/produtos">
-              <Icon name="arrow-left" /> Voltar
-            </Link>
           </>
         }
       />

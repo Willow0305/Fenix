@@ -91,9 +91,6 @@ export default async function EventPage({
     <article className="container reading">
       <LiveRefresh topics={['events']} />
       <JsonLd data={sportsEventData(event)} />
-      <Link href="/eventos" className="back-link">
-        <Icon name="arrow-left" /> Eventos
-      </Link>
       <header className="reading-header">
         <p className="row m-0">
           <Link href={`/eventos?tipo=${event.type}`} className="news-kicker">

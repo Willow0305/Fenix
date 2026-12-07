@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 
@@ -23,13 +22,14 @@ import {
   replyCount,
   type TopicDetail
 } from '../../../../../lib/content-types';
+import { backLabelFor } from '../../../../../lib/back-navigation';
 import { plural } from '../../../../../lib/format';
 import { Avatar } from '../../../../../components/avatar';
 import { NewsTime } from '../../../../../components/news-card';
 import { ForumStandingNotice } from '../../forum-standing';
 import { BoardBadge, JoinForumCard, MinorForumNotice } from '../../join-forum-card';
 import { useResource } from '../../../../../lib/use-resource';
-import { Icon } from '../../../../../components/icon';
+import { BackNav } from '../../../../../components/back-link';
 import { UpdateBanner } from '../../../../../components/update-banner';
 import {
   ForumSanctionDialog,
@@ -241,18 +241,25 @@ export default function TopicPage() {
     await topic.reload();
   });
 
+  const toForum = <BackNav href="/forum" label={backLabelFor('/forum')} className="container" />;
+
   if (topic.loading && !topic.data) {
-    return <Loading />;
+    return (
+      <>
+        {toForum}
+        <Loading />
+      </>
+    );
   }
 
   if (topic.error || !topic.data) {
     return (
-      <div className="container pt-lg">
-        <Alert kind="error">{topic.error ?? 'Tópico não encontrado.'}</Alert>
-        <Link href="/forum" className="back-link">
-          <Icon name="chevron-left" /> Fórum
-        </Link>
-      </div>
+      <>
+        {toForum}
+        <div className="container pt-lg">
+          <Alert kind="error">{topic.error ?? 'Tópico não encontrado.'}</Alert>
+        </div>
+      </>
     );
   }
 
@@ -265,159 +272,161 @@ export default function TopicPage() {
   ];
 
   return (
-    <div className="container stack" style={{ paddingTop: '2rem', maxWidth: '52rem' }}>
-      <UpdateBanner
-        visible={topic.hasUpdate}
-        label="Há novidades nesta conversa."
-        onApply={() => void topic.reload()}
+    <>
+      <BackNav
+        href={`/forum/${t.category.slug}`}
+        label={`Voltar para ${t.category.name}`}
+        className="container"
       />
-      <p>
-        <Link href={`/forum/${t.category.slug}`} className="back-link">
-          <Icon name="chevron-left" /> {t.category.name}
-        </Link>
-      </p>
-      <header className="stack gap-sm">
-        <div className="row">
-          {t.isPinned ? <span className="badge badge-brand">Fixado</span> : null}
-          {t.status === 'CLOSED' ? <span className="badge">Fechado</span> : null}
-          {t.status === 'HIDDEN' ? <span className="badge badge-warning">Oculto</span> : null}
-        </div>
-        <h1 className="m-0">{t.title}</h1>
-        <p className="news-meta m-0">
-          <span>
-            Aberto por {t.author ?? 'conta removida'}
-            {t.authorIsBoard ? <BoardBadge /> : null}
-          </span>
-          <span>
-            {replyCount(t) === 0
-              ? 'sem respostas ainda'
-              : plural(replyCount(t), 'resposta', 'respostas')}
-          </span>
-        </p>
-      </header>
-      {notice ? <Alert kind="success">{notice}</Alert> : null}
-      {t.canModerate ? (
-        <div className="card row">
-          <small className="muted">Moderar tópico:</small>
-          {topicActions.map((action) => (
-            <button
-              key={action}
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setModeration({ kind: 'topic', action })}
-            >
-              {ACTION_LABEL[action]}
-            </button>
-          ))}
-        </div>
-      ) : null}
-
-      {t.posts.data.map((post) => (
-        <PostItem
-          key={post.id}
-          post={post}
-          canModerate={t.canModerate}
-          authenticated={status === 'authenticated'}
-          onChanged={topic.reload}
-          onModerate={setModeration}
-          onReport={(postId) => {
-            setReportReason('');
-            setReporting(postId);
-          }}
-          onSanction={(target) => setSanction({ ...target, topicId: t.id })}
+      <div className="container stack" style={{ paddingTop: '2rem', maxWidth: '52rem' }}>
+        <UpdateBanner
+          visible={topic.hasUpdate}
+          label="Há novidades nesta conversa."
+          onApply={() => void topic.reload()}
         />
-      ))}
-      <Pagination
-        page={t.posts.meta.page}
-        pageSize={t.posts.meta.pageSize}
-        total={t.posts.meta.total}
-        onChange={setPage}
-        noun={['mensagem', 'mensagens']}
-      />
-
-      {profile?.minorAccount ? <MinorForumNotice /> : null}
-      <ForumStandingNotice />
-      {t.canReply ? (
-        <form className="form card" onSubmit={(event) => void send.submit(event)}>
-          <ErrorSummary error={send.error} />
-          <TextArea
-            label={replyCount(t) === 0 ? 'Seja o primeiro a responder' : 'Sua resposta'}
-            required
-            rows={4}
-            maxLength={10000}
-            value={reply}
-            placeholder="Conte o que você acha, tire uma dúvida ou mande um recado para o time."
-            onChange={(e) => setReply(e.target.value)}
-            hint="Com respeito. Não publique dados pessoais, de saúde ou de menores."
-          />
-          <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={send.pending}>
-              Publicar resposta
-            </button>
+        <header className="stack gap-sm">
+          <div className="row">
+            {t.isPinned ? <span className="badge badge-brand">Fixado</span> : null}
+            {t.status === 'CLOSED' ? <span className="badge">Fechado</span> : null}
+            {t.status === 'HIDDEN' ? <span className="badge badge-warning">Oculto</span> : null}
           </div>
-        </form>
-      ) : status === 'anonymous' ? (
-        <JoinForumCard next={`/forum/topicos/${id}`} />
-      ) : t.status !== 'PUBLISHED' ? (
-        <p className="muted">Este tópico não aceita novas mensagens.</p>
-      ) : null}
+          <h1 className="m-0">{t.title}</h1>
+          <p className="news-meta m-0">
+            <span>
+              Aberto por {t.author ?? 'conta removida'}
+              {t.authorIsBoard ? <BoardBadge /> : null}
+            </span>
+            <span>
+              {replyCount(t) === 0
+                ? 'sem respostas ainda'
+                : plural(replyCount(t), 'resposta', 'respostas')}
+            </span>
+          </p>
+        </header>
+        {notice ? <Alert kind="success">{notice}</Alert> : null}
+        {t.canModerate ? (
+          <div className="card row">
+            <small className="muted">Moderar tópico:</small>
+            {topicActions.map((action) => (
+              <button
+                key={action}
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setModeration({ kind: 'topic', action })}
+              >
+                {ACTION_LABEL[action]}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
-      <ConfirmDialog
-        open={moderation !== null}
-        title={
-          moderation
-            ? `${ACTION_LABEL[moderation.action]} ${moderation.kind === 'topic' ? 'tópico' : 'mensagem'}`
-            : ''
-        }
-        description="A ação e o motivo ficam no histórico de moderação; o autor é avisado quando o conteúdo é ocultado ou removido."
-        confirmLabel="Confirmar"
-        danger={moderation?.action === 'DELETE' || moderation?.action === 'HIDE'}
-        requireReason
-        onClose={() => setModeration(null)}
-        onConfirm={async (reason) => {
-          if (!moderation) {
-            return;
+        {t.posts.data.map((post) => (
+          <PostItem
+            key={post.id}
+            post={post}
+            canModerate={t.canModerate}
+            authenticated={status === 'authenticated'}
+            onChanged={topic.reload}
+            onModerate={setModeration}
+            onReport={(postId) => {
+              setReportReason('');
+              setReporting(postId);
+            }}
+            onSanction={(target) => setSanction({ ...target, topicId: t.id })}
+          />
+        ))}
+        <Pagination
+          page={t.posts.meta.page}
+          pageSize={t.posts.meta.pageSize}
+          total={t.posts.meta.total}
+          onChange={setPage}
+          noun={['mensagem', 'mensagens']}
+        />
+
+        {profile?.minorAccount ? <MinorForumNotice /> : null}
+        <ForumStandingNotice />
+        {t.canReply ? (
+          <form className="form card" onSubmit={(event) => void send.submit(event)}>
+            <ErrorSummary error={send.error} />
+            <TextArea
+              label={replyCount(t) === 0 ? 'Seja o primeiro a responder' : 'Sua resposta'}
+              required
+              rows={4}
+              maxLength={10000}
+              value={reply}
+              placeholder="Conte o que você acha, tire uma dúvida ou mande um recado para o time."
+              onChange={(e) => setReply(e.target.value)}
+              hint="Com respeito. Não publique dados pessoais, de saúde ou de menores."
+            />
+            <div className="form-actions">
+              <button type="submit" className="btn btn-primary" disabled={send.pending}>
+                Publicar resposta
+              </button>
+            </div>
+          </form>
+        ) : status === 'anonymous' ? (
+          <JoinForumCard next={`/forum/topicos/${id}`} />
+        ) : t.status !== 'PUBLISHED' ? (
+          <p className="muted">Este tópico não aceita novas mensagens.</p>
+        ) : null}
+
+        <ConfirmDialog
+          open={moderation !== null}
+          title={
+            moderation
+              ? `${ACTION_LABEL[moderation.action]} ${moderation.kind === 'topic' ? 'tópico' : 'mensagem'}`
+              : ''
           }
+          description="A ação e o motivo ficam no histórico de moderação; o autor é avisado quando o conteúdo é ocultado ou removido."
+          confirmLabel="Confirmar"
+          danger={moderation?.action === 'DELETE' || moderation?.action === 'HIDE'}
+          requireReason
+          onClose={() => setModeration(null)}
+          onConfirm={async (reason) => {
+            if (!moderation) {
+              return;
+            }
 
-          await api(
-            moderation.kind === 'topic'
-              ? `/forum/topics/${id}/moderation`
-              : `/forum/posts/${moderation.postId}/moderation`,
-            { method: 'POST', body: { action: moderation.action, reason } }
-          );
-          await topic.reload();
-        }}
-      />
-      <ConfirmDialog
-        open={reporting !== null}
-        title="Denunciar mensagem"
-        description="A denúncia vai somente para a moderação. Quem escreveu não sabe quem denunciou."
-        confirmLabel="Enviar denúncia"
-        onClose={() => setReporting(null)}
-        onConfirm={async () => {
-          await api('/forum/reports', {
-            method: 'POST',
-            body: { postId: reporting, reason: reportReason }
-          });
-          setNotice('Denúncia enviada. Obrigado por ajudar a manter o fórum saudável.');
-        }}
-      >
-        <TextField
-          label="Motivo"
-          required
-          minLength={3}
-          maxLength={180}
-          value={reportReason}
-          onChange={(e) => setReportReason(e.target.value)}
+            await api(
+              moderation.kind === 'topic'
+                ? `/forum/topics/${id}/moderation`
+                : `/forum/posts/${moderation.postId}/moderation`,
+              { method: 'POST', body: { action: moderation.action, reason } }
+            );
+            await topic.reload();
+          }}
         />
-      </ConfirmDialog>
-      {t.canModerate ? (
-        <ForumSanctionDialog
-          target={sanction}
-          onClose={() => setSanction(null)}
-          onDone={(message) => setNotice(message)}
-        />
-      ) : null}
-    </div>
+        <ConfirmDialog
+          open={reporting !== null}
+          title="Denunciar mensagem"
+          description="A denúncia vai somente para a moderação. Quem escreveu não sabe quem denunciou."
+          confirmLabel="Enviar denúncia"
+          onClose={() => setReporting(null)}
+          onConfirm={async () => {
+            await api('/forum/reports', {
+              method: 'POST',
+              body: { postId: reporting, reason: reportReason }
+            });
+            setNotice('Denúncia enviada. Obrigado por ajudar a manter o fórum saudável.');
+          }}
+        >
+          <TextField
+            label="Motivo"
+            required
+            minLength={3}
+            maxLength={180}
+            value={reportReason}
+            onChange={(e) => setReportReason(e.target.value)}
+          />
+        </ConfirmDialog>
+        {t.canModerate ? (
+          <ForumSanctionDialog
+            target={sanction}
+            onClose={() => setSanction(null)}
+            onDone={(message) => setNotice(message)}
+          />
+        ) : null}
+      </div>
+    </>
   );
 }

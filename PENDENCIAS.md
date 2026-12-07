@@ -659,6 +659,14 @@ Prioridades:
 - **Recomendação:** ligar a cópia a todos os atletas do pagamento (tabela de titulares por envio) ou, mais simples, marcar a cópia como "vários titulares" para conferência manual. Até lá, procurar também pelo nome do arquivo.
 - **Impacto:** `google_drive_uploads`, `DT-120`, `FeesService.paymentAthlete`.
 
+### PEN-084 — Next.js 16.4.2 com vulnerabilidade conhecida bloqueia o build do E2E
+
+- **Prioridade:** P1
+- **Bloqueia:** `npm run e2e` (o `next build` da preparação para antes de qualquer teste); o `npm run build` também para às vezes e passa ao repetir
+- **Questão:** em 2026-12-07 o `next build` passou a parar com `SecurityFatalError: Your version of Next.js is affected by a known security vulnerability`, recomendando atualizar o Next.js. No `npm run build` a repetição seguinte passou; no `npm run e2e` parou nas três tentativas (evidência: saída de `npm run e2e`, linha "Build error occurred / Error [SecurityFatalError]", sem nenhum teste executado). Por isso o link "Voltar" (`DT-122`) foi validado por formatação, lint, tipos, testes unitários (incluindo o que varre as 108 páginas), integração, build e capturas de tela, mas não pelo E2E.
+- **Recomendação:** atualizar o Next.js para a versão corrigida indicada pelo aviso (`next upgrade`), rodar `npm run check` e `npm run e2e` e registrar a mudança de versão como decisão técnica.
+- **Impacto:** `apps/web/package.json`, `package-lock.json`, CI.
+
 ## 11. Critério de resolução
 
 Ao resolver uma pendência:

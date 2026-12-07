@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { AutoBackLink } from '../../components/back-link';
 import { SiteFooter } from '../../components/site-footer';
 import { SiteHeader } from '../../components/site-header';
 import { WhatsAppButton } from '../../components/whatsapp-button';
@@ -39,7 +40,10 @@ export default async function SiteLayout({ children }: { readonly children: Reac
         logoAlt={logo?.altText ?? undefined}
         liveNow={Boolean(live?.live)}
       />
-      <main id="conteudo">{children}</main>
+      <main id="conteudo">
+        <AutoBackLink className="container" />
+        {children}
+      </main>
       <SiteFooter team={team} />
       <WhatsAppButton phone={team.phone} teamName={team.teamName} />
     </>

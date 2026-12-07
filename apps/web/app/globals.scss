@@ -2426,6 +2426,33 @@ input.stepper-input {
   }
 }
 
+// Link "Voltar" no topo de cada página (DT-122): mesmo lugar em todo o sistema, acima do
+// título. A área de toque cresce pelo pseudo-elemento, sem empurrar o layout.
+.back-nav {
+  padding-block-start: 1.25rem;
+
+  .back-link {
+    position: relative;
+    color: var(--color-text-muted);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -0.625rem -0.5rem;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--color-text);
+      }
+    }
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
 // Caminho de navegação.
 .breadcrumbs {
   display: flex;

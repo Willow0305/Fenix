@@ -10,6 +10,7 @@ import { useResource } from '../lib/use-resource';
 import styles from './admin-shell.module.scss';
 import type { PublicTeam } from '../lib/api-types';
 import { brandAsset } from '../lib/brand';
+import { AutoBackLink } from './back-link';
 import { BrandLogo } from './brand-logo';
 import { Icon } from './icon';
 import { GlobalSearch } from './global-search';
@@ -374,6 +375,7 @@ export function AdminShell({ children }: { readonly children: ReactNode }) {
           </button>
         </header>
         <main id="conteudo" className={styles.content}>
+          <AutoBackLink />
           {children}
         </main>
       </div>

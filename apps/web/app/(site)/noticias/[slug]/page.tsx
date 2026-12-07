@@ -83,9 +83,6 @@ export default async function NewsItemPage({
       <LiveRefresh topics={['news']} notify />
       <JsonLd data={newsArticleData(news)} />
       <NewsViewBeacon slug={news.slug} />
-      <Link href="/noticias" className="back-link">
-        <Icon name="arrow-left" /> Notícias
-      </Link>
       <header className="reading-header">
         <Link href={`/noticias?categoria=${news.category.slug}`} className="news-kicker">
           {news.category.name}

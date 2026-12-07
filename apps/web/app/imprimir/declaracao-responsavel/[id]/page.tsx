@@ -2,6 +2,7 @@
 
 import { useParams } from 'next/navigation';
 
+import { BackLink } from '../../../../components/back-link';
 import { Icon } from '../../../../components/icon';
 import { RequireAuth } from '../../../../components/require-auth';
 import { Alert, Loading } from '../../../../components/ui';
@@ -29,6 +30,9 @@ function Declaration() {
   return (
     <div className="guardian-declaration stack">
       <div className="no-print stack">
+        <div>
+          <BackLink href={`/admin/atletas/${id}`} label="Voltar à ficha do atleta" />
+        </div>
         <p className="muted m-0">
           Imprima, peça a um dos responsáveis para preencher e assinar, e envie a foto ou o PDF da
           declaração assinada na ficha do atleta.

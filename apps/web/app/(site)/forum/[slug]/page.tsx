@@ -61,9 +61,6 @@ export default function ForumCategoryPage() {
     return (
       <div className="container pt-lg">
         <Alert kind="error">{data.error ?? 'Categoria não encontrada.'}</Alert>
-        <Link href="/forum" className="back-link">
-          <Icon name="chevron-left" /> Fórum
-        </Link>
       </div>
     );
   }
@@ -77,11 +74,6 @@ export default function ForumCategoryPage() {
         label="Há tópicos novos ou respondidos."
         onApply={() => void data.reload()}
       />
-      <p>
-        <Link href="/forum" className="back-link">
-          <Icon name="chevron-left" /> Fórum
-        </Link>
-      </p>
       <div className="row">
         <h1 className="m-0">{category.name}</h1>
         <span className="spacer" />

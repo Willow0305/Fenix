@@ -197,9 +197,6 @@ export default function CampaignDetailPage() {
                 <Icon name="trash" /> Excluir
               </button>
             ) : null}
-            <Link href="/admin/remessas">
-              <Icon name="arrow-left" /> Voltar
-            </Link>
           </div>
         }
       />

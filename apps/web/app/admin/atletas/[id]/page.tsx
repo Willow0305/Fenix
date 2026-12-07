@@ -121,11 +121,6 @@ export default function AthleteDetailPage() {
       <PageHeader
         title={a.fullName}
         description={`Cadastrado em ${formatDateTime(a.createdAt)} · atualizado em ${formatDateTime(a.updatedAt)}`}
-        actions={
-          <Link href="/admin/atletas">
-            <Icon name="arrow-left" /> Voltar
-          </Link>
-        }
       />
       {notice ? <Alert kind="success">{notice}</Alert> : null}
       {a.documentNeedsReview ? (

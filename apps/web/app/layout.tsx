@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { Barlow_Condensed, Inter } from 'next/font/google';
 import { headers } from 'next/headers';
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
 
+import { NavigationTracker } from '../components/back-link';
 import { LegalUpdateGate } from '../components/legal-update-gate';
 import { LiveAnnouncer } from '../components/live-announcer';
 import { AuthProvider } from '../lib/auth-context';
@@ -60,6 +61,9 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           Pular para o conteúdo
         </a>
         <ServiceWorkerRegistration />
+        <Suspense fallback={null}>
+          <NavigationTracker />
+        </Suspense>
         <QueryProvider>
           <AuthProvider>
             <CartProvider>{children}</CartProvider>

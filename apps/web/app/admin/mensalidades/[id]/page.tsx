@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Fragment, useState } from 'react';
 
@@ -95,11 +94,6 @@ export default function FeeDetailPage() {
       <PageHeader
         title={`${f.athlete.fullName} — ${formatMonth(f.referenceMonth)}`}
         description={`Plano ${f.plan.name} · vencimento ${formatDate(f.dueDate)}`}
-        actions={
-          <Link href="/admin/mensalidades">
-            <Icon name="arrow-left" /> Voltar
-          </Link>
-        }
       />
       {notice ? <Alert kind="success">{notice}</Alert> : null}
       {f.cancellationReason ? (

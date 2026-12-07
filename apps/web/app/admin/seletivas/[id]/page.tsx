@@ -32,7 +32,6 @@ import {
 } from '../../../../lib/sports-types';
 import { useResource } from '../../../../lib/use-resource';
 import { ContactActions } from '../../../../components/contact-actions';
-import { Icon } from '../../../../components/icon';
 
 const REASON_REQUIRED: RegistrationStatus[] = ['REJECTED', 'CANCELLED'];
 
@@ -77,9 +76,6 @@ export default function TryoutDetailPage() {
                 Ver página pública
               </Link>
             ) : null}
-            <Link href="/admin/seletivas">
-              <Icon name="arrow-left" /> Voltar
-            </Link>
           </>
         }
       />

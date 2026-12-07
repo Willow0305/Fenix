@@ -53,11 +53,6 @@ export default function ImageTermSettingsPage() {
       <PageHeader
         title="Termo de uso de imagem"
         description="Texto que atletas e responsáveis assinam para autorizar fotos, vídeos e transmissões."
-        actions={
-          <Link href="/admin/configuracoes" className="btn btn-secondary">
-            Voltar às configurações
-          </Link>
-        }
       />
       <Alert kind="warning">
         Este texto foi escrito pelo sistema como modelo e precisa da revisão de um advogado antes de

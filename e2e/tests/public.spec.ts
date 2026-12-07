@@ -83,7 +83,10 @@ test('detalhe de notícia, evento, produto, parceiro e tópico do fórum', async
   await page.goto('/eventos');
   await page.locator('h3 a[href^="/eventos/"]').first().click();
   await expect(page.locator('h1')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Eventos/ }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Voltar aos eventos' })).toHaveAttribute(
+    'href',
+    '/eventos'
+  );
   await expectNoHorizontalScroll(page);
 
   await page.goto('/loja');

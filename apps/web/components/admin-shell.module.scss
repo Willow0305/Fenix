@@ -132,6 +132,12 @@
   display: grid;
   gap: 1.25rem;
   align-content: start;
+
+  // O "Voltar" pertence ao título logo abaixo: fica mais perto dele que do resto.
+  > :global(.back-nav) {
+    padding-block-start: 0;
+    margin-block-end: -0.5rem;
+  }
 }
 
 @media (max-width: 900px) {

@@ -2,7 +2,9 @@
 
 import { useParams } from 'next/navigation';
 
+import { BackLink } from '../../../../components/back-link';
 import { Icon } from '../../../../components/icon';
+import { backLabelFor } from '../../../../lib/back-navigation';
 import { MemberCardFront, QrImage } from '../../../../components/member-card';
 import { RequireAuth } from '../../../../components/require-auth';
 import { Alert, Loading } from '../../../../components/ui';
@@ -28,6 +30,12 @@ function PrintableCard() {
   return (
     <div className="stack" style={{ padding: '1.5rem', alignItems: 'flex-start' }}>
       <div className="no-print stack" style={{ maxWidth: '40rem' }}>
+        <div>
+          <BackLink
+            href="/minha-conta/carteirinhas"
+            label={backLabelFor('/minha-conta/carteirinhas')}
+          />
+        </div>
         <h1 className="m-0">Imprimir carteirinha</h1>
         <p className="muted m-0">
           Imprima em tamanho real (100%, sem ajustar à página), recorte e plastifique se quiser. O
