@@ -6,6 +6,14 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não publicado]
 
+### Junção da `dev` local com a `origin/dev` (2026-12-07)
+
+#### Alterado
+
+- as decisões do Ao vivo, do Google Drive, do termo de imagem e do pacote jurídico passam de DT-109 a DT-113 para DT-117 a DT-121, e as pendências delas de PEN-076 a PEN-080 para PEN-079 a PEN-083: a `origin/dev` já usava esses números para outras decisões. Os comentários das duas migrations já aplicadas mantêm os números antigos.
+- Ao vivo, autorização de imagem e Google Drive entram no tempo real avisado pelo banco (`DT-116`): assunto público `live`, assunto `drive` só para quem usa o Drive, e gatilhos em `live_streams`, `image_authorizations`, `google_drive_connections` e `google_drive_uploads` (migrações `20261207100000_tempo_real_ao_vivo_e_imagem` e `20261207110000_tempo_real_google_drive`).
+- "Salvar no Drive" do comprovante de pedido e de mensalidade usa os serviços divididos por assunto (`DT-114`); os módulos de cartão seguem os nomes novos (`DT-113`).
+
 ### Documentos jurídicos para o advogado e termo de imagem para imprimir (2026-12-04)
 
 #### Adicionado
@@ -62,6 +70,115 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 - a sincronização de permissões ao subir a API grava só o que falta ou mudou e tem prazo explícito de 30 s. Antes, ela regravava o catálogo inteiro dentro do prazo padrão de 5 s do Prisma; com a máquina ocupada, o prazo estourava e permissões novas (como as de Ao vivo e Google Drive) só chegavam à diretoria num próximo início. O mesmo prazo vale para o plano financeiro, o `db:seed` e os testes.
 - `npm run test:integration` não fica mais sem memória: as suítes continuam rodando uma de cada vez, mas num processo do Jest que é reiniciado ao passar de 1 GB, em vez de um único processo que crescia até o limite de 2 GB do Node.
+
+### Tempo real: revisão de interface e pendências (2026-11-12)
+
+#### Corrigido
+
+- o aviso "Há novidades" cobria o logo e o menu em celular com entalhe; agora fica sempre abaixo do cabeçalho (DT-116);
+- o aviso "Reconectando…" cobria o botão de salvar fixo no rodapé dos formulários longos; agora fica acima dele;
+- no aviso de edição, "Descartar minhas alterações" pode ser desfeito: aparece "Versão atual carregada… Desfazer", até a pessoa voltar a editar;
+- a tela de repasses diz "Carregando as vendas estornadas a descontar…" enquanto o botão "Gerar repasse" espera.
+
+#### Adicionado
+
+- `SITE_REVALIDATE_URLS`: com mais de uma instância do site, a API descarta o cache das páginas públicas em cada uma (PEN-078);
+- teste de carga mede a memória da API por conexão (de 10 a 13 KiB) e o custo dos gatilhos no commit (cerca de 0,5 ms por gravação); o `test:integration` passa a rodar com `--expose-gc` para a medida de memória.
+
+### Tempo real em todo o sistema — onda 5 de 5: prova final (2026-11-12)
+
+#### Adicionado
+
+- E2E do tempo real (celular e computador): produto mudando para o visitante, cadastro novo no Caixa em duas abas com uma conexão só, e "Há novidades" no fórum; a mudança é gravada direto no banco e a página não é recarregada (DT-116);
+- teste de carga: 300 conexões reais recebem a mesma mudança em cerca de 200 ms.
+
+#### Corrigido
+
+- sem login, o fórum e os horários de parceiros não ligavam a conexão pública e não se atualizavam sozinhos;
+- a página não abre mais a conexão pública para trocá-la logo pela da sessão enquanto o login ainda está sendo conferido;
+- E2E do pedido com cartão ou dinheiro confere o aviso visível, não a cópia para o leitor de tela (falhava às vezes).
+
+### Tempo real em todo o sistema — onda 4 de 5: site público e comunidade (2026-11-12)
+
+#### Adicionado
+
+- início, notícias, agenda e evento, times, parceiros, benefícios e afiliação se atualizam sozinhos quando o conteúdo muda, como a loja e as seletivas (DT-116);
+- na leitura de notícia e no fórum, o conteúdo novo não entra no meio da leitura: aparece "Há novidades… Atualizar", e só quando há mesmo algo diferente (a própria resposta não conta).
+
+#### Alterado
+
+- mudança pública feita por tarefa automática ou webhook também descarta o cache do site e atualiza as páginas abertas; antes, só as alterações feitas pelas telas;
+- até 30 conexões públicas por IP em cada servidor (antes, 6), por causa de redes de celular com muitos visitantes no mesmo IP;
+- o aviso "Reconectando…" aparece só para quem está logado.
+
+#### Corrigido
+
+- teste de integração do "Esqueci o código" falhava às vezes: o reenvio já dispara o envio da fila em segundo plano, e o teste lia a caixa de saída antes de ele terminar; agora espera o e-mail chegar.
+
+### Tempo real em todo o sistema — onda 3 de 5: área da pessoa e pagamentos (2026-11-12)
+
+#### Adicionado
+
+- a área da pessoa se atualiza sozinha quando muda algo dela: pedido, pagamento, mensalidade, carteirinha (do titular e de quem comprou), inscrição em seletiva, agendamento, solicitação LGPD, perfil e papéis; ninguém mais recebe esse aviso (DT-116; migração `20261112110000_tempo_real_para_o_dono`);
+- pagamento confirmado pelo intermediário (webhook, consulta ou tarefa) atualiza na hora o pedido ou a mensalidade, o Caixa, o painel e a área de quem pagou; as telas de PIX e de cartão conferem assim que o aviso chega, além da conferência a cada 5 s;
+- pedido sem conta e tela do entregador acompanham o pedido ao vivo, pela chave assinada que vem na consulta do pedido (`liveKey`, `GET /api/v1/public/live?watch=`);
+- teste de integração do ciclo completo do pagamento e de três conferências simultâneas da mesma cobrança (uma baixa, um lançamento, nenhuma notificação a mais).
+
+### Tempo real em todo o sistema — onda 2 de 5: painel para toda a equipe (2026-11-12)
+
+#### Adicionado
+
+- edição de notícia, de parceiro e das configurações do time (dados públicos e de pagamento): se outra pessoa alterar o registro enquanto alguém edita, o que foi digitado continua no formulário, com o aviso "Estes dados foram alterados em outro lugar…" e a opção de descartar e ver a versão atual; sem edição pendente, o formulário acompanha a versão nova sozinho (DT-116).
+
+#### Corrigido
+
+- papéis com permissão só de agir numa área (por exemplo, conciliar o Caixa ou gerenciar planos de mensalidade) passam a receber os avisos dessa área.
+- a API mantém por 65 s a conexão ociosa reaproveitada pelo proxy, mais que o Nginx (60 s); com o padrão do Node (5 s), a API podia fechar a conexão no instante em que o proxy a reusava, e o pedido voltava com erro 500/502 (visto uma vez no E2E, na conexão de tempo real).
+- teste ponta a ponta do cartão recusado confere o aviso visível, não a cópia para o leitor de tela.
+
+### Tempo real em todo o sistema — onda 1 de 5: fundação (2026-11-12)
+
+#### Adicionado
+
+- toda mudança gravada no banco avisa, no commit, o assunto que mudou (pedidos, pagamentos, mensalidades, Caixa, loja, fórum…), venha de uma tela, de um webhook de pagamento ou de uma tarefa automática. O aviso não leva dados, e cada pessoa recebe só os assuntos que pode ver: os públicos, e os do painel conforme as permissões, inclusive em papéis personalizados (DT-116; migração `20261112100000_tempo_real_por_assunto`);
+- cada tela recarrega só o que mostra: um pagamento confirmado atualiza o pedido ou a mensalidade, o Caixa, o painel e a área da pessoa abertos, mantendo filtros, página e o que está sendo digitado;
+- uma conexão de tempo real por navegador, dividida entre as abas; quando a aba que a mantém fecha, outra assume;
+- depois de uma queda, ao voltar a internet ou ao voltar a uma aba escondida por mais de 30 s, as telas abertas buscam tudo de novo, sem depender só dos avisos recebidos;
+- aviso "Sem atualização automática. Reconectando…" quando a conexão cai por mais de 4 s.
+
+#### Alterado
+
+- o aviso genérico `changed`, só para a diretoria e a cada escrita pela API, dá lugar ao aviso por assunto; a aba que fez a mudança também atualiza (sai o `X-Client-Id`);
+- `GET /api/v1/public/live` entrega todos os assuntos públicos e ignora o antigo `?topics=`; o aviso `catalog` passa a dizer o assunto.
+
+### Melhorias da análise do sistema (2026-11-11)
+
+#### Adicionado
+
+- repasses a parceiros: ao gerar um repasse, as vendas que o parceiro já recebeu mas cujo pedido foi estornado ou cancelado depois aparecem marcadas para desconto; cada venda é descontada uma única vez, o motivo do ajuste é escrito pelo sistema e o detalhe do repasse lista o que foi descontado. Antes isso era um ajuste manual sem ligação com a venda (PEN-052, DT-111; migração `20261111110000_recuperacao_repasse_estornado`).
+
+#### Segurança
+
+- arquivos restritos: a rota genérica `/api/v1/media/:id` passa a exigir, além de `files.read.restricted`, a permissão do domínio em que o arquivo é usado (documento de parceiro ou de atleta, anexo do Caixa, comprovante e prova de entrega), as mesmas das rotas dedicadas; antes, quem tivesse só `files.read.restricted` abria documentos confidenciais de parceiros (PEN-054, DT-110). Sem mudança para administrador e diretoria, que têm todas.
+- freio de tentativas de login por conta: depois de 5 falhas seguidas no mesmo e-mail, novas tentativas ficam bloqueadas por 1 minuto, dobrando a cada nova falha até 15 minutos; o titular recebe um aviso por e-mail na primeira vez; a resposta é igual para e-mail sem cadastro, e o login certo ou a redefinição de senha liberam (PEN-053, DT-109; migração `20261111100000_freio_login_por_conta`).
+
+#### Alterado
+
+- serviços grandes da API divididos por assunto, sem mudança de regra (PEN-077, DT-114): pedidos da loja em leitura, checkout, pagamentos, situação e pedido sem conta; mensalidades em leitura, planos, cobranças e pagamentos; catálogo em leitura, categorias, campos de personalização, produtos e fotos; carteirinhas em leitura, QR e validação, afiliação e painel; a classe original continua com os mesmos métodos.
+- módulos da API renomeados para não confundir: `card` (pagamento com cartão) virou `card-payment` e `cards` (carteirinhas) virou `member-cards`, com as classes `CardPaymentModule` e `MemberCardsModule`. As rotas da API não mudam (DT-113).
+- cinco índices novos no banco para chaves estrangeiras usadas em consultas: vendas por produto, notícias por assunto, lançamentos de um fechamento de caixa e avaliações e reações por pessoa (cópia dos dados e anonimização) (DT-112; migração `20261111120000_indices_chaves_estrangeiras`).
+- o CI passa a rodar também em push na branch `dev`, onde o desenvolvimento acontece; antes um erro só aparecia no pull request ou no merge com a `main`. Os ponta a ponta no CI ficam como `PEN-076`.
+
+#### Corrigido
+
+- CI: instala o Node 24.22.0, a mesma versão da imagem Docker, e o `engines` passa a `>=24.9.0`; com o Node 22, os testes da API falhavam ao carregar o NestJS 12, que é só ESM (DT-115).
+- revisão antes do envio: o freio de login reserva cada tentativa antes de conferir a senha, com a linha do e-mail travada, e tentativas ao mesmo tempo não passam mais juntas do limite; o aviso por e-mail sai fora da resposta, para o tempo do login não revelar quem tem conta (DT-109).
+- revisão antes do envio: na rota genérica de arquivos, documento ou anexo removido continua exigindo a permissão do domínio, e documento confidencial aberto por ela fica na auditoria, como nas rotas próprias (DT-110).
+- revisão antes do envio: a tela de repasses só deixa gerar o repasse depois de carregar as vendas estornadas a descontar; antes, com a lista ainda carregando ou com erro, o repasse saía sem o desconto (DT-111).
+- testes de integração não estouram mais a memória: rodam um de cada vez num processo auxiliar que o Jest troca ao passar de 1,5 GB, em vez de todos no mesmo processo (DT-114).
+- teste ponta a ponta da entrega em casa (celular): o aviso "A entrega foi registrada" aparece também na região lida pelo leitor de tela (DT-106) e o teste achava dois textos; agora confere só o aviso visível.
+- `npm run e2e` não deixa mais o `apps/web/next-env.d.ts` alterado: o build do site para os testes reescrevia o arquivo apontando para `.next-e2e`; agora o original é restaurado ao fim do build.
+- `CONTINUAR.md` atualizado: branch `dev`, contagem atual de testes e banco de testes isolado (`DT-038`); `PEN-066` (Etapa 9) movida para as resolvidas.
 
 ### Fórum: advertência, suspensão e regras (2026-11-10)
 

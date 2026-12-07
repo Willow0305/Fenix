@@ -2955,6 +2955,80 @@ details.collapsible {
   cursor: pointer;
 }
 
+// Conexão em tempo real caída (DT-116): canto inferior esquerdo, longe do botão do WhatsApp e
+// acima da barra de salvar fixa dos formulários longos (`.form-actions`, cerca de 4rem).
+.realtime-status-region {
+  position: fixed;
+  left: max(1rem, env(safe-area-inset-left, 0px));
+  bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px)) + 4rem);
+  z-index: 60;
+  max-width: calc(100vw - 6rem);
+  pointer-events: none;
+}
+
+.realtime-status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-subtle);
+  font-size: 0.88rem;
+  box-shadow: 0 6px 20px rgb(11 6 19 / 14%);
+  transition: opacity var(--duration-base) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  .icon {
+    color: var(--color-warning);
+  }
+}
+
+// "Há novidades" em páginas de leitura (DT-116): fixo logo abaixo do cabeçalho, centralizado.
+// O cabeçalho tem 71px mais a área segura do topo (celular com entalhe): as duas se somam.
+.update-banner-region {
+  position: fixed;
+  top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 55;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.update-banner {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  box-shadow: 0 6px 20px rgb(11 6 19 / 14%);
+  pointer-events: auto;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  .icon {
+    color: var(--color-primary);
+  }
+}
+
 /* Carteirinha digital (DT-068): proporção de cartão 85,6 × 54 mm, três modelos. */
 .member-card {
   position: relative;
@@ -3133,7 +3207,9 @@ details.collapsible {
 @media print {
   .no-print,
   .whatsapp-float,
-  .toast-region {
+  .toast-region,
+  .realtime-status-region,
+  .update-banner-region {
     display: none !important;
   }
 

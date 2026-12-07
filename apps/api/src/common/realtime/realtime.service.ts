@@ -1,3 +1,4 @@
+import { isRealtimeTopic, type RealtimeTopic } from '@fenix/validation';
 import { Injectable, Logger, type OnApplicationShutdown, type OnModuleInit } from '@nestjs/common';
 import { Client } from 'pg';
 
@@ -5,18 +6,39 @@ import { PrismaService, type PrismaTx } from '../prisma/prisma.service';
 
 /** Canal do PostgreSQL usado para espalhar os eventos entre servidores (DT-049). */
 export const REALTIME_CHANNEL = 'fenix_realtime';
+/** Canal dos gatilhos do banco: cada escrita avisa o assunto que mudou (DT-116). */
+export const CHANGES_CHANNEL = 'fenix_changes';
+/** Junta as mudanças que chegam em sequência num aviso só por pessoa. */
+export const CHANGES_COALESCE_MS = 150;
 
 /**
  * Evento sem dados: só avisa que algo mudou, para a tela buscar de novo com as próprias
- * permissões. `origin` identifica a aba que fez a mudança, que não precisa recarregar.
+ * permissões. `changed` diz os assuntos; `catalog` avisa as páginas públicas em cache,
+ * depois de o cache ser descartado (DT-051).
  */
-export interface RealtimeEvent {
-  readonly type: 'notification' | 'changed' | 'catalog';
-  readonly origin?: string;
-}
+export type RealtimeEvent =
+  | { readonly type: 'notification' }
+  | { readonly type: 'changed'; readonly topics: readonly RealtimeTopic[] }
+  | { readonly type: 'catalog'; readonly topics: readonly PublicTopic[] };
 
-/** Assuntos das páginas públicas que se atualizam sozinhas (DT-051; `live`, DT-117). */
-export const PUBLIC_TOPICS = ['store', 'tryouts', 'live'] as const;
+/**
+ * Assuntos das páginas públicas em cache (DT-051, DT-116): a mudança descarta o cache do site
+ * e só então avisa as páginas abertas. O fórum fica de fora: as telas dele buscam direto na
+ * API, e cada reação descartaria o cache do site inteiro. `live` é a transmissão ao vivo
+ * (DT-117).
+ */
+export const PUBLIC_TOPICS = [
+  'teams',
+  'tryouts',
+  'store',
+  'campaigns',
+  'benefits',
+  'partners',
+  'news',
+  'events',
+  'settings',
+  'live'
+] as const satisfies readonly RealtimeTopic[];
 export type PublicTopic = (typeof PUBLIC_TOPICS)[number];
 
 /** Destino: pessoas escolhidas ou quem tem uma permissão. */
@@ -34,8 +56,10 @@ export interface RealtimeSubscriber {
   /** Nulo para visitante sem login (páginas públicas). */
   readonly userId: string | null;
   readonly permissions: ReadonlySet<string>;
-  /** Assuntos públicos acompanhados. */
-  readonly topics?: ReadonlySet<PublicTopic>;
+  /** Assuntos que a pessoa pode receber (DT-116): os públicos e os das permissões dela. */
+  readonly topics: ReadonlySet<RealtimeTopic>;
+  /** Pedidos acompanhados pelo link, sem login (chave assinada, DT-116). */
+  readonly watching?: ReadonlySet<string>;
   /** Hash do IP, para limitar conexões de visitantes. */
   readonly ipHash?: string | null;
   readonly send: (event: RealtimeEvent) => void;
@@ -44,6 +68,7 @@ export interface RealtimeSubscriber {
 }
 
 const RECONNECT_MAX_MS = 30_000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** O NOTIFY aceita até 8000 bytes; 100 UUIDs cabem com folga. */
 const USERS_PER_EVENT = 100;
 
@@ -76,7 +101,7 @@ export function listenerUrl(databaseUrl: string): string {
 
 export function matches(subscriber: RealtimeSubscriber, to: RealtimeAudience): boolean {
   if ('topic' in to) {
-    return subscriber.topics?.has(to.topic) ?? false;
+    return subscriber.topics.has(to.topic);
   }
 
   if ('userIds' in to) {
@@ -89,7 +114,8 @@ export function matches(subscriber: RealtimeSubscriber, to: RealtimeAudience): b
 /**
  * Tempo real (DT-049). Cada servidor mantém uma conexão `LISTEN` e entrega aos navegadores
  * conectados nele. Publicar dentro de uma transação só entrega depois do commit, como o
- * `NOTIFY` do PostgreSQL garante. Sem a conexão de escuta, entrega só neste servidor.
+ * `NOTIFY` do PostgreSQL garante. Sem a conexão de escuta, entrega só neste servidor, e as
+ * mudanças avisadas pelos gatilhos do banco (DT-116) não chegam até ela voltar.
  */
 @Injectable()
 export class RealtimeService implements OnModuleInit, OnApplicationShutdown {
@@ -100,6 +126,11 @@ export class RealtimeService implements OnModuleInit, OnApplicationShutdown {
   private stopped = false;
   private retryMs = 1_000;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly changedTopics = new Set<RealtimeTopic>();
+  /** Mudanças com dono: pessoa ou pedido → assuntos. */
+  private readonly ownedChanges = new Map<string, Set<RealtimeTopic>>();
+  private changesTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly changeListeners = new Set<(topics: readonly RealtimeTopic[]) => void>();
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -122,6 +153,10 @@ export class RealtimeService implements OnModuleInit, OnApplicationShutdown {
       clearTimeout(this.retryTimer);
     }
 
+    if (this.changesTimer) {
+      clearTimeout(this.changesTimer);
+    }
+
     await this.client?.end().catch(() => undefined);
     this.client = null;
   }
@@ -136,6 +171,15 @@ export class RealtimeService implements OnModuleInit, OnApplicationShutdown {
   /** Conexões abertas da pessoa neste servidor. */
   connectionsOf(userId: string): number {
     return [...this.subscribers].filter((subscriber) => subscriber.userId === userId).length;
+  }
+
+  /** Escuta as mudanças avisadas pelo banco (assuntos sem dono), já agrupadas. */
+  onChanges(listener: (topics: readonly RealtimeTopic[]) => void): () => void {
+    this.changeListeners.add(listener);
+
+    return () => {
+      this.changeListeners.delete(listener);
+    };
   }
 
   subscribe(subscriber: RealtimeSubscriber): () => void {
@@ -176,6 +220,61 @@ export class RealtimeService implements OnModuleInit, OnApplicationShutdown {
     }
   }
 
+  /**
+   * Mudança avisada por um gatilho do banco: `assunto` ou `assunto:<id>`, em que o id é a
+   * pessoa dona do registro ou o pedido. As que chegam juntas viram um aviso só, e cada
+   * pessoa recebe os assuntos que pode ver e os dos próprios registros.
+   */
+  receiveChange(payload: string): void {
+    const [topic, owner, ...rest] = payload.split(':');
+
+    if (!isRealtimeTopic(topic) || rest.length > 0) {
+      return;
+    }
+
+    if (owner === undefined) {
+      this.changedTopics.add(topic);
+    } else if (UUID.test(owner)) {
+      const key = owner.toLowerCase();
+      const topics = this.ownedChanges.get(key) ?? new Set<RealtimeTopic>();
+
+      topics.add(topic);
+      this.ownedChanges.set(key, topics);
+    } else {
+      return;
+    }
+
+    this.changesTimer ??= setTimeout(() => this.flushChanges(), CHANGES_COALESCE_MS);
+    this.changesTimer.unref();
+  }
+
+  private flushChanges(): void {
+    const changed = [...this.changedTopics];
+    const owned = new Map(this.ownedChanges);
+
+    this.changesTimer = null;
+    this.changedTopics.clear();
+    this.ownedChanges.clear();
+
+    if (changed.length > 0) {
+      this.changeListeners.forEach((listener) => listener(changed));
+    }
+
+    for (const subscriber of this.subscribers) {
+      const topics = new Set(changed.filter((topic) => subscriber.topics.has(topic)));
+      const mine = [
+        ...(subscriber.userId === null ? [] : [subscriber.userId.toLowerCase()]),
+        ...(subscriber.watching ?? [])
+      ];
+
+      mine.forEach((key) => owned.get(key)?.forEach((topic) => topics.add(topic)));
+
+      if (topics.size > 0) {
+        subscriber.send({ type: 'changed', topics: [...topics].sort() });
+      }
+    }
+  }
+
   private dispatch(envelope: Envelope): void {
     for (const subscriber of this.subscribers) {
       if (matches(subscriber, envelope.to)) {
@@ -194,7 +293,17 @@ export class RealtimeService implements OnModuleInit, OnApplicationShutdown {
     const client = new Client({ connectionString: listenerUrl(databaseUrl) });
 
     client.on('notification', (message) => {
-      if (message.channel !== REALTIME_CHANNEL || !message.payload) {
+      if (!message.payload) {
+        return;
+      }
+
+      if (message.channel === CHANGES_CHANNEL) {
+        this.receiveChange(message.payload);
+
+        return;
+      }
+
+      if (message.channel !== REALTIME_CHANNEL) {
         return;
       }
 
@@ -213,6 +322,7 @@ export class RealtimeService implements OnModuleInit, OnApplicationShutdown {
     try {
       await client.connect();
       await client.query(`LISTEN ${REALTIME_CHANNEL}`);
+      await client.query(`LISTEN ${CHANGES_CHANNEL}`);
 
       if (this.stopped) {
         await client.end().catch(() => undefined);

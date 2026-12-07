@@ -10,7 +10,7 @@ import type { Request } from 'express';
 import { type Observable, tap } from 'rxjs';
 
 import { AppConfig } from '../config/app-config';
-import { type PublicTopic, RealtimeService } from '../realtime/realtime.service';
+import { PUBLIC_TOPICS, type PublicTopic, RealtimeService } from '../realtime/realtime.service';
 
 const MUTATIONS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 /**
@@ -54,7 +54,17 @@ export class SiteRevalidateService implements OnApplicationShutdown {
   constructor(
     private readonly config: AppConfig,
     private readonly realtime: RealtimeService
-  ) {}
+  ) {
+    // Mudança pública vinda de qualquer lugar (tela, tarefa automática, webhook), avisada
+    // pelo banco (DT-116): descarta o cache e avisa as páginas daquele assunto.
+    realtime.onChanges((topics) => {
+      const cached = PUBLIC_TOPICS.filter((topic) => topics.includes(topic));
+
+      if (cached.length > 0) {
+        this.changed(cached);
+      }
+    });
+  }
 
   /** Algo público mudou; `topics` diz quais páginas abertas devem recarregar. */
   changed(topics: readonly PublicTopic[] = []): void {
@@ -82,10 +92,11 @@ export class SiteRevalidateService implements OnApplicationShutdown {
 
     this.pending.clear();
     await this.revalidate();
-    await this.realtime.publish(
-      topics.map((topic) => ({ topic })),
-      { type: 'catalog' }
-    );
+
+    // Um aviso por assunto, que diz qual: a página da loja não recarrega por causa das seletivas.
+    for (const topic of topics) {
+      await this.realtime.publish({ topic }, { type: 'catalog', topics: [topic] });
+    }
   }
 
   private async revalidate(): Promise<void> {
@@ -95,19 +106,26 @@ export class SiteRevalidateService implements OnApplicationShutdown {
       return;
     }
 
-    try {
-      const response = await fetch(target.url, {
-        method: 'POST',
-        headers: { 'x-revalidate-secret': target.secret },
-        signal: AbortSignal.timeout(3_000)
-      });
+    // Cada instância do site guarda o próprio cache: avisa todas, ao mesmo tempo (DT-116).
+    await Promise.all(
+      target.urls.map(async (url, index) => {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'x-revalidate-secret': target.secret },
+            signal: AbortSignal.timeout(3_000)
+          });
 
-      if (!response.ok) {
-        this.logger.warn(`O site recusou a atualização do cache (HTTP ${response.status}).`);
-      }
-    } catch {
-      this.logger.warn('Não foi possível avisar o site para atualizar o cache.');
-    }
+          if (!response.ok) {
+            this.logger.warn(
+              `O site ${index + 1} recusou a atualização do cache (HTTP ${response.status}).`
+            );
+          }
+        } catch {
+          this.logger.warn(`Não foi possível avisar o site ${index + 1} para atualizar o cache.`);
+        }
+      })
+    );
   }
 }
 

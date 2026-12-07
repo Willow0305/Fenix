@@ -398,6 +398,7 @@ Prioridades:
 - **Bloqueia:** nada; afeta a conciliação com parceiros
 - **Questão:** quando um pedido com item já repassado (repasse pago) é estornado, o valor pago ao parceiro precisa ser recuperado. Hoje isso é feito manualmente por ajuste negativo motivado no próximo repasse.
 - **Recomendação:** listar automaticamente, na criação do repasse, os itens repassados e depois estornados como sugestão de ajuste; combinar com o parceiro prazo e forma de devolução.
+- **Situação:** resolvida em 2026-11-11 com a recomendação (`DT-111`) para pedido estornado ou cancelado por inteiro. Devolução parcial continua como ajuste manual, porque o pedido não registra qual item voltou; prazo e forma de devolução quando não houver novo repasse seguem combinados com o parceiro. Ver seção 12.
 
 ### PEN-053 — Proteção de login por conta e enumeração de e-mails
 
@@ -405,6 +406,7 @@ Prioridades:
 - **Bloqueia:** produção
 - **Questão:** o limite de tentativas é por IP (10/min). Um ataque distribuído contra uma conta específica não é freado, e o cadastro informa quando o e-mail já existe, o que permite descobrir quem tem conta.
 - **Recomendação:** o MFA (`DT-037`) já neutraliza a adivinhação de senha nos perfis privilegiados; para as demais contas, adicionar atraso progressivo por conta após falhas seguidas e alerta ao titular. Para o cadastro, avaliar resposta neutra com confirmação por e-mail, que depende do provedor de e-mail (`PEN-042`).
+- **Situação:** parcialmente resolvida em 2026-11-11 (`DT-109`): freio por conta com bloqueio crescente de 1 a 15 minutos depois de 5 falhas seguidas e aviso por e-mail ao titular. Continua aberta a enumeração pelo cadastro (o aviso de "e-mail já cadastrado"), que depende do envio real de e-mail (`PEN-042`, `PEN-064`).
 
 ### PEN-054 — Arquivos restritos acessíveis por `files.read.restricted`
 
@@ -412,6 +414,7 @@ Prioridades:
 - **Bloqueia:** segregação fina de funções
 - **Questão:** `GET /media/:id` libera qualquer arquivo não público a quem tem `files.read.restricted`, inclusive documentos confidenciais de parceiros, cuja rota dedicada exige `partner.documents.read`. Hoje só administrador e diretoria têm as duas permissões, então não há exposição efetiva.
 - **Recomendação:** exigir a permissão de domínio do arquivo (classificação ou vínculo) também em `/media/:id` antes de distribuir permissões a papéis customizados.
+- **Situação:** resolvida em 2026-11-11 com a recomendação (`DT-110`). Ver seção 12.
 
 ### PEN-055 — Dependências recém-publicadas
 
@@ -520,6 +523,7 @@ Prioridades:
   - **Estilos inline (R-09):** concluído em 2026-11-01: 165 dos 247 trocados por classes utilitárias (`DT-087`); os 82 restantes são calculados ou únicos e saem aos poucos, na tela corrigida.
 - **Recomendação:** R-07 e o registro de E2E e observabilidade (`DT-086`, `README`, `docs/COMO-EXECUTAR.md`) concluídos em 2026-11-01; R-09 concluído no mesmo dia (`DT-087`). **Etapa 9 concluída**; mover para Resolvidas depois da verificação.
 - **Impacto:** `docs/16` (Etapa 9), `docs/17`, `CHANGELOG.md`, `.env.example`.
+- **Situação:** resolvida em 2026-11-11 depois da verificação (`npm run check` verde). Ver seção 12.
 
 ### PEN-067 — Cartão: "sem juros" por produto no Mercado Pago
 
@@ -598,6 +602,22 @@ Prioridades:
 - **Recomendação:** a diretoria revisa e salva o texto em Painel → Fórum antes de divulgar o fórum; guardar o histórico enquanto a conta existir, junto com a moderação (`DT-035`), até a definição de retenção da `PEN-073`.
 - **Impacto:** `apps/api/src/modules/content/domain/forum-sanctions.ts`, `docs/13-SEGURANCA-E-LGPD.md`, política de privacidade.
 
+### PEN-076 — Testes ponta a ponta no CI
+
+- **Prioridade:** P2
+- **Bloqueia:** nada; os testes ponta a ponta rodam localmente com `npm run e2e`
+- **Questão:** o CI roda formatação, lint, tipos, testes unitários, integração, build e smoke, mas não os ponta a ponta. O preparo do E2E (`e2e/env.cjs`) lê `DATABASE_URL` e os segredos de sessão e cifra do `.env`, que não existe no CI, e usa o Edge (`E2E_CHANNEL`, padrão `msedge`). Um job novo não pôde ser testado no GitHub a partir do ambiente local em 2026-11-11.
+- **Recomendação:** job separado, depois do de qualidade, com segredos de teste gerados na hora (nunca reais) em variáveis de ambiente, `E2E_CHANNEL=chromium` e `npx playwright install --with-deps chromium`, guardando `var/e2e-logs` e o relatório do Playwright como artefatos na falha.
+- **Impacto:** `.github/workflows/ci.yml`, `e2e/env.cjs`, `docs/14-TESTES.md`, `docs/15-DEPLOY-E-INFRAESTRUTURA.md`.
+
+### PEN-077 — Serviços muito grandes na API
+
+- **Prioridade:** P3
+- **Bloqueia:** nada; afeta a manutenção
+- **Questão:** a análise de 2026-11-11 encontrou serviços com mais de 1.300 linhas: `store/application/orders.service.ts` (2.309), `member-cards/application/cards.service.ts` (1.492), `finance/application/fees.service.ts` (1.486), `store/application/catalog.service.ts` (1.394). Arquivos assim juntam assuntos diferentes (no de pedidos: checkout, pagamento, cancelamento, retirada e entrega) e tornam cada mudança mais arriscada. Eles não foram divididos na mesma rodada porque a divisão é só de organização, sem ganho para quem usa o site, e mexe em serviços que outros módulos chamam por dentro das transações (`OrdersService.systemCancelInTx`, `markReadyInTx`, `markPickedUpInTx`, usados pelas remessas).
+- **Recomendação:** dividir aos poucos, quando o módulo for alterado por outro motivo, começando pelo `orders.service.ts`: extrair serviços por assunto (checkout, pagamentos do pedido, cancelamento e estorno, retirada) mantendo o `OrdersService` como fachada com os mesmos métodos públicos, para os outros módulos não mudarem. Cada extração em commit próprio, com `npm run check`, `npm run test:integration` e `npm run e2e` verdes.
+- **Impacto:** `apps/api/src/modules/store`, `member-cards`, `finance`; nenhum contrato de API.
+- **Situação:** resolvida em 2026-11-12 a pedido do responsável (`DT-114`): os quatro serviços divididos por assunto, com a classe original como fachada. Ver seção 12.
 ### PEN-079 — Uso de imagem nas transmissões ao vivo
 
 - **Prioridade:** P1
@@ -701,5 +721,10 @@ As entradas acima permanecem como histórico da questão original. As decisões 
 | PEN-062 | Decidido em 2026-10-25: foto de perfil para todos os usuários cadastrados (pedido do responsável), privada por padrão; perfil público por escolha da própria pessoa; menor de 18 ou sem nascimento só com autorização do responsável registrada pela diretoria (recomendação, LGPD art. 14). | Responsável do projeto | `DT-044` |
 | PEN-073 | Decidido em 2026-11-09: manter o nome de quem recebeu só nas saídas marcadas, entradas sem nomes, e a diretoria escolhe quem assina, com o cargo. Parcial: estatuto e prazo de guarda seguem com a assessoria jurídica. | Responsável do projeto | `DT-104` |
 | PEN-074 | Decidido em 2026-11-09: sem seletiva aberta, "Quero jogar no Fênix" do Início leva ao convite de Times; carteirinha só volta com a mensalidade quitada e confirmada; seletiva lotada sai do destaque. | Responsável do projeto | `DT-104` |
+| PEN-066 | Etapa 9 concluída: E2E (56 testes em dois tamanhos de tela), logs e métricas (`DT-086`) e estilos inline (`DT-087`); verificada em 2026-11-11. | Delegada | `DT-086`, `DT-087` |
+| PEN-054 | Decidido em 2026-11-11 com a recomendação: na rota genérica `/media/:id`, `files.read.restricted` só abre arquivo de domínio com rota própria junto com a permissão desse domínio (documento de parceiro, documento de atleta, anexo do Caixa, comprovantes e prova de entrega). | Delegada | `DT-110` |
+| PEN-052 | Decidido em 2026-11-11 com a recomendação: na criação do repasse, as vendas já repassadas cujo pedido foi estornado ou cancelado por inteiro aparecem marcadas para desconto; cada uma é descontada uma vez, ligada à venda original. Parcial: devolução parcial e prazo sem novo repasse continuam manuais. | Delegada | `DT-111` |
+| PEN-077 | Feito em 2026-11-12 a pedido do responsável: pedidos, mensalidades, catálogo e carteirinhas divididos por assunto, sem mudança de regra, com a classe original como fachada dos mesmos métodos. | Responsável do projeto | `DT-114` |
+| PEN-078 | Feito em 2026-11-12 a pedido do responsável: medidos localmente de 10 a 13 KiB do heap da API por conexão (1.000 conexões) e cerca de 0,5 ms a mais por gravação com os gatilhos (testes em `realtime-load.int-spec.ts`); `SITE_REVALIDATE_URLS` descarta o cache de cada instância do site. Repetir as medidas no servidor de produção quando houver volume real. | Responsável do projeto | `DT-116` |
 | PEN-079 | Decidido em 2026-12-04: o sistema coleta a autorização de uso de imagem e voz por um termo versionado, com os usos marcados um a um; menor só com o responsável (termo impresso e assinado, cópia guardada na ficha); maior de idade também pela própria conta; retirada a qualquer momento; o Ao vivo mostra quem não autorizou transmissões. A política de privacidade cita o YouTube. Parcial: o texto-modelo precisa de revisão jurídica (`PEN-082`). | Responsável do projeto | `DT-119` |
 | PEN-080 | Decidido em 2026-12-04: comprovantes de mensalidade e da loja, declaração do responsável, termo de imagem e documentos de parceiros também podem ser salvos no Drive; cada cópia guarda de quem são os dados; pedido de titular é atendido com "Apagar do Drive", com motivo registrado; conta Google do clube com verificação em duas etapas e pastas só para a diretoria; Google e YouTube entram na política de privacidade como operadores, com transferência internacional. Parcial: prazo de guarda das cópias segue a `PEN-073`. | Responsável do projeto | `DT-120` |

@@ -82,7 +82,7 @@ Itens ainda exigidos antes de produção: provedores reais de arquivos/e-mail co
 - sessões expiram por inatividade e por duração máxima conforme o perfil, verificadas no servidor a cada requisição (`DT-036`);
 - cookies de sessão, quando usados, devem ser `HttpOnly`, `Secure` em produção e `SameSite` adequado; proteção CSRF é definida conforme arquitetura;
 - não guardar token sensível em `localStorage` por conveniência sem decisão/ameaça documentada;
-- aplicar limitação e alerta a tentativas de login/recuperação;
+- aplicar limitação e alerta a tentativas de login/recuperação: além do limite por IP, 5 falhas seguidas no mesmo e-mail bloqueiam o login de 1 a 15 minutos, com aviso por e-mail ao titular na primeira vez; a contagem usa só o hash do e-mail, sem IP, e some 24 horas depois da última falha (`DT-109`);
 - operações de alto risco podem exigir reautenticação;
 - verificação em duas etapas (TOTP) obrigatória para perfis com permissão administrativa; sem ela, a sessão fica só com permissões comuns (`DT-037`);
 - verificação de e-mail é condicionada à fase/decisão, mas seu eventual token segue os mesmos controles.
@@ -278,6 +278,13 @@ Dados de saúde/prontuário continuam fora do escopo, mesmo com responsável.
 - WhatsApp não sai entre 21h e 8h; lembretes de mensalidade só entre 9h e 19h (fuso do clube);
 - a exportação dos dados do titular inclui consentimento e preferências; a anonimização apaga as preferências, limpa o consentimento e cancela envios pendentes;
 - provedores de e-mail e a Meta (WhatsApp Cloud API) são operadores: entram no inventário de terceiros abaixo e no contrato (`PEN-042`, `PEN-064`).
+
+### Tempo real (DT-049, DT-116)
+
+- o aviso em tempo real nunca leva dados: só o nome do assunto que mudou. A tela busca de novo pela API, com as permissões de quem está vendo;
+- cada pessoa recebe só os assuntos públicos, os das áreas que as permissões dela deixam ler ou agir e os dos próprios registros; visitante sem login recebe só os públicos;
+- quem acompanha um pedido sem login (pedido sem conta, entregador) usa uma chave assinada (HMAC, chave derivada da chave de dados), entregue junto com a consulta que a pessoa já podia fazer; ela só dá o aviso "este pedido mudou";
+- os gatilhos do banco não registram nada: o aviso vive só no caminho até o navegador.
 
 ### Medição de leituras de notícias (D5, DT-081)
 

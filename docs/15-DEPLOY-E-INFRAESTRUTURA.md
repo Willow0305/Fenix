@@ -136,7 +136,8 @@ Variáveis implementadas (valores de exemplo em `.env.example`):
 | `STORE_RESERVATION_HOURS` | validade da reserva de pedido não pago (padrão 72) | não |
 | `SCHEDULED_JOBS` | `off` desativa as tarefas automáticas neste servidor (`ORDER_EXPIRY_JOB=off`, nome antigo, também vale) | não |
 | `THROTTLE_STORE` | `postgres` (padrão, contagem comum a todos os servidores) ou `memory` (só desenvolvimento com um servidor) (DT-047) | não |
-| `REALTIME`, `REALTIME_DATABASE_URL` | `off` desliga o tempo real; conexão direta ao PostgreSQL para o `LISTEN` quando `DATABASE_URL` passa por pooler em modo transação (DT-049) | não |
+| `REALTIME`, `REALTIME_DATABASE_URL` | `off` desliga o tempo real; conexão direta ao PostgreSQL para o `LISTEN` quando `DATABASE_URL` passa por pooler em modo transação (DT-049). Sem o `LISTEN`, os avisos dos gatilhos do banco não chegam (DT-116). O Nginx leva `/api/v1/me/events` e `/api/v1/public/live` (com `?watch=`) sem buffer e com 1 h de espera; a API mantém a conexão ociosa por 65 s, mais que os 60 s do Nginx | não |
+| `SITE_REVALIDATE_URLS` | com mais de uma instância do site, o endereço interno de cada uma, separados por vírgula: a API descarta o cache das páginas públicas em todas (DT-116). Sem ela, vale `WEB_INTERNAL_URL` | não |
 | `THROTTLE_DISABLED` | desliga rate limit fora de produção (testes) | não |
 | `SEED_ADMIN_*` | administrador inicial criado pelo seed | apenas no primeiro deploy |
 
@@ -184,7 +185,7 @@ flowchart LR
 
 O gate executável de validação é `npm run check`, após `npm ci`; ele agrega formatação, lint, tipos, testes, validação Prisma e build. Em pull requests, o pipeline termina antes do deploy. Produção exige branch protegida, revisão, ambiente protegido e aprovação definida pela governança do projeto.
 
-A CI da Fase 0 também executa `npm audit --audit-level=high` e o smoke de web/API. Varredura de imagem, segredos e código será adicionada somente com ferramenta aprovada e pinada; até lá, permanece requisito do pipeline-alvo, não controle já implantado.
+A CI roda em pull requests e em push nas branches `main` e `dev` (a `dev` entrou em 2026-11-11, para o erro aparecer no push e não só no merge). Ela também executa `npm audit --audit-level=high`, o smoke de web/API e os testes de integração com PostgreSQL. Os testes ponta a ponta (`npm run e2e`) ainda rodam só localmente (`PEN-076`). Varredura de imagem, segredos e código será adicionada somente com ferramenta aprovada e pinada; até lá, permanece requisito do pipeline-alvo, não controle já implantado.
 
 ## 9. Estratégia de release
 

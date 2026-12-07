@@ -107,7 +107,7 @@ import {
 } from './store.dto';
 import { DeleteReasonDto } from '../../../common/http/delete-reason.dto';
 import { type DriveSaveResult, DriveService } from '../../drive/application/drive.service';
-import { CardsService } from '../../cards/application/cards.service';
+import { CardsService } from '../../member-cards/application/cards.service';
 import { type OrderRights, ReturnsService, type ReturnView } from '../application/returns.service';
 import {
   type AdminReviewView,

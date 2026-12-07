@@ -28,6 +28,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   // Acesso e conta
   'auth.login': 'Entrou no sistema',
   'auth.login.failed': 'Tentativa de entrada recusada',
+  'auth.login.locked': 'Entrada bloqueada por tentativas seguidas',
   'auth.login.mfa_challenge': 'Código de verificação pedido na entrada',
   'auth.logout': 'Saiu do sistema',
   'auth.mfa.enabled': 'Verificação em duas etapas ligada',
@@ -283,6 +284,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   'partner.cover.updated': 'Capa do parceiro alterada',
   'partner.document.added': 'Documento do parceiro anexado',
   'partner.document.read': 'Documento do parceiro consultado',
+  'media.document.read': 'Documento confidencial aberto pelo endereço do arquivo',
   'partner.document.removed': 'Documento do parceiro removido',
   'professional.created': 'Profissional cadastrado',
   'professional.updated': 'Profissional alterado',

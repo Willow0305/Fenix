@@ -66,11 +66,11 @@ O contrato completo e executável fica no OpenAPI (`/docs` fora de produção). 
 | `GET`/`POST` | `/api/v1/me/notifications` · `unread-count` · `read-all` · `:id/read` | próprio | 2 |
 | `GET`/`PUT` | `/api/v1/me/notifications/preferences` · `PUT` `whatsapp-consent` | próprio (`DT-048`) | 7 |
 | `GET` | `/api/v1/notifications/deliveries/summary` | `notifications.send` (`DT-048`) | 7 |
-| `GET` | `/api/v1/me/events` (Server-Sent Events, não conta como uso da sessão) | autenticado (`DT-049`) | 7 |
+| `GET` | `/api/v1/me/events` (Server-Sent Events, não conta como uso da sessão): `notification`, `changed` com os assuntos que a pessoa pode ver e `catalog` | autenticado (`DT-049`, `DT-116`) | 7 |
 | `GET`/`DELETE` | `/api/v1/auth/trusted-devices[/:id]`; `POST /auth/mfa/verify` aceita `rememberDevice` | autenticado (`DT-050`) | 7 |
 | `PUT` / `PATCH` | `/api/v1/store/products/:id/images/order` · `images/:imageId` | `products.manage` (`DT-051`) | 4 |
 | `POST` | `/api/v1/cart/items/change` | público, rate limiting (`DT-051`) | 4 |
-| `GET` | `/api/v1/public/live?topics=store,tryouts,live` (Server-Sent Events) | público, até 6 por IP (`DT-051`; `live`, `DT-117`) | 4 |
+| `GET` | `/api/v1/public/live` (Server-Sent Events): `changed` e `catalog` só dos assuntos públicos, entre eles `live` (transmissão ao vivo, `DT-117`); `?watch=` com até 5 chaves `liveKey` acompanha pedidos sem login; `?topics=` antigo é ignorado | público, até 30 por IP em cada servidor (`DT-051`, `DT-116`) | 4 |
 | `GET` | `/api/v1/search?q=` | `dashboard.read`; grupos por permissão (`DT-057`) | 9 |
 | `GET` | `/api/v1/finance/trend?months=` | `finance.read`; mensalidades com `fees.read` (`DT-058`) | 9 |
 | `GET` | `/api/v1/dashboard/summary` | `dashboard.read` | 2 |
@@ -93,7 +93,7 @@ O contrato completo e executável fica no OpenAPI (`/docs` fora de produção). 
 | `POST` | `/api/v1/orders/checkout` | público, rate limiting | 4 |
 | `GET`/`POST` | `/api/v1/me/orders/:id/card` · `public/orders/card[/checkout]` · `public/card/:chargeId/status` | cartão pelo site (DT-079); formulário e pagamento só para conta com e-mail confirmado: 403 `CARD_ACCOUNT_REQUIRED`/`CARD_EMAIL_NOT_VERIFIED`; checkout com `ONLINE_CARD` sem isso: 422 (DT-100) | 9 |
 | `GET` | `/api/v1/store/orders/:id` | `orders.read`; inclui `cardHolder` (nome e documento mascarado do titular do cartão) só nesta visão (DT-100) | 9 |
-| `POST` | `/api/v1/public/orders/lookup` · `public/orders/proof` (Idempotency-Key) | número + código | 4 |
+| `POST` | `/api/v1/public/orders/lookup` (devolve `liveKey`, `DT-116`) · `public/orders/proof` (Idempotency-Key) | número + código | 4 |
 | `GET`/`POST` | `/api/v1/me/orders[/:id]` · `:id/proof` | próprio | 4 |
 | `GET`/`PUT`/`DELETE` | `/api/v1/me/favorites[/:productId]` | próprio | 4 |
 | `GET` | `/api/v1/me/stock-alerts?variantIds=` | próprio: variações com aviso pedido (`DT-081`) | 9 |
@@ -123,6 +123,7 @@ O contrato completo e executável fica no OpenAPI (`/docs` fora de produção). 
 | `GET`/`POST`/`PUT` | `/api/v1/settlements[/:id]` · `partners/:id/settlements` (Idempotency-Key) · `:id/status` | `settlements.manage` | 6 |
 | `POST` | `/api/v1/settlements/:id/pay` (Idempotency-Key) | `settlements.manage` + `transactions.confirm` | 6 |
 | `GET` | `/api/v1/partners/sales-report?from&to&partnerId` | `settlements.manage` | 6 |
+| `GET` | `/api/v1/partners/:id/settlements/recoverable`: vendas já repassadas (repasse pago) com pedido estornado ou cancelado depois, para descontar; `recoverItemIds` no `POST partners/:id/settlements` aplica o desconto (409 `RECOVERY_UNAVAILABLE` se já descontada) | `settlements.manage` | 9 (`DT-111`) |
 | `GET` | `/api/v1/public/news[/:slug]?channel=home\|forum&category` · `public/news-categories` | público (somente publicadas) | 7 |
 | `GET`/`POST`/`PATCH` | `/api/v1/news[/:id]` · `news-categories[/:id]` | `news.manage` | 7 |
 | `POST`/`PUT` | `/api/v1/news/:id/publish` (agora ou `scheduledAt`) · `:id/status` · `:id/cover` (multipart) | `news.manage` | 7 |
@@ -242,7 +243,7 @@ Mensagens não revelam existência de conta, hash, token, query, stack trace nem
 | 413 | arquivo maior que o permitido |
 | 415 | mídia não suportada |
 | 422 | validação semântica |
-| 429 | limite de requisições excedido |
+| 429 | limite de requisições excedido; no login, `LOGIN_TEMPORARILY_LOCKED` depois de 5 falhas seguidas no mesmo e-mail (`DT-109`) |
 | 500 | falha interna sem detalhes sensíveis |
 | 503 | dependência crítica indisponível |
 
@@ -255,7 +256,8 @@ Fluxo de referência:
 3. refresh token opaco ou JWT identificável é rotacionado, armazenado somente como hash no servidor e entregue em cookie `HttpOnly`, `Secure` e com política `SameSite` adequada à topologia;
 4. logout e troca de senha revogam a sessão pertinente;
 5. recuperação de senha usa token de uso único e resposta que não enumera usuários;
-6. cada endpoint exige permissões específicas; papéis são agrupadores, não atalhos no código.
+6. falhas seguidas de login no mesmo e-mail bloqueiam novas tentativas por 1 a 15 minutos (429 `LOGIN_TEMPORARILY_LOCKED`), com resposta igual para e-mail com ou sem conta; o login certo e a redefinição de senha zeram a contagem (`DT-109`);
+7. cada endpoint exige permissões específicas; papéis são agrupadores, não atalhos no código.
 
 A topologia de domínios, a duração dos tokens e a proteção CSRF serão fechadas antes da implementação.
 
@@ -320,6 +322,8 @@ Fluxo previsto:
 6. acesso posterior exige autorização e URL assinada curta.
 
 O banco não armazena o binário. Limites, retenção, antivírus e provedor constam como pendências.
+
+Na rota genérica `GET /media/:id`, arquivo `PUBLIC` é aberto; os demais abrem para quem enviou e para quem tem `files.read.restricted` **e** a permissão de cada domínio em que o arquivo é usado: documento de parceiro (`partner.documents.read`), documento de atleta (`athletes.read`), anexo de lançamento do Caixa (`finance.read`), comprovante de pagamento de pedido e prova de entrega (`orders.read`) e comprovante de mensalidade (`fees.read`). A ligação continua valendo depois de o documento ou anexo ser removido, e documento de parceiro ou de atleta aberto por esta rota fica na auditoria (`media.document.read`). Sem permissão, a resposta é 404, para não revelar que o arquivo existe (`DT-110`). As rotas dedicadas de cada domínio continuam sendo o caminho normal.
 
 ## 8. OpenAPI e testes de contrato
 

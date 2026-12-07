@@ -1460,6 +1460,8 @@ model FinancialTransaction {
   @@index([paymentMethodId, occurredAt])
   @@index([origin, status])
   @@index([reversesTransactionId])
+  /// Lançamentos de um fechamento de caixa.
+  @@index([cashClosingId])
   @@map("financial_transactions")
 }
 
@@ -1802,6 +1804,8 @@ model ProductReview {
   @@index([productId, status])
   @@index([status, createdAt])
   @@index([moderatedById])
+  /// Cópia dos dados e anonimização por pessoa.
+  @@index([userId])
   @@map("product_reviews")
 }
 
@@ -1957,6 +1961,8 @@ model OrderItem {
   @@index([productVariantId, createdAt])
   @@index([salesCampaignProductId, createdAt])
   @@index([partnerId, createdAt])
+  /// Vendas por produto (relatórios e avaliação de compra).
+  @@index([productId])
   @@map("order_items")
 }
 
@@ -2157,10 +2163,12 @@ model PartnerSettlement {
   createdAt          DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  partner              Partner                 @relation(fields: [partnerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  createdBy            User?                   @relation("PartnerSettlementCreator", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  approvedBy           User?                   @relation("PartnerSettlementApprover", fields: [approvedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  partner              Partner                     @relation(fields: [partnerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdBy            User?                       @relation("PartnerSettlementCreator", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  approvedBy           User?                       @relation("PartnerSettlementApprover", fields: [approvedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
   items                PartnerSettlementItem[]
+  /// Vendas estornadas de repasses anteriores descontadas neste (PEN-052, DT-111).
+  recoveries           PartnerSettlementRecovery[]
   financialTransaction FinancialTransaction?
 
   @@index([partnerId, status, periodEnd])
@@ -2178,11 +2186,34 @@ model PartnerSettlementItem {
   currency            String   @db.Char(3)
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  partnerSettlement PartnerSettlement @relation(fields: [partnerSettlementId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  orderItem         OrderItem         @relation(fields: [orderItemId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  partnerSettlement PartnerSettlement           @relation(fields: [partnerSettlementId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  orderItem         OrderItem                   @relation(fields: [orderItemId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  recoveries        PartnerSettlementRecovery[]
 
   @@index([partnerSettlementId])
   @@map("partner_settlement_items")
+}
+
+/// Desconto, num repasse novo, de uma venda já repassada (repasse pago) cujo pedido foi
+/// estornado ou cancelado depois (PEN-052, DT-111). Liga o desconto à venda original para
+/// ela não ser descontada duas vezes; recuperação de repasse cancelado não conta. Registro
+/// financeiro: não é apagado nem reescrito.
+model PartnerSettlementRecovery {
+  id                  String   @id @default(uuid()) @db.Uuid
+  /// Repasse em que o valor foi descontado.
+  partnerSettlementId String   @map("partner_settlement_id") @db.Uuid
+  /// Item do repasse anterior, já pago, que está sendo recuperado.
+  settlementItemId    String   @map("settlement_item_id") @db.Uuid
+  amount              Decimal  @db.Decimal(19, 4)
+  currency            String   @db.Char(3)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  partnerSettlement PartnerSettlement     @relation(fields: [partnerSettlementId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  settlementItem    PartnerSettlementItem @relation(fields: [settlementItemId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([partnerSettlementId])
+  @@index([settlementItemId])
+  @@map("partner_settlement_recoveries")
 }
 
 model NewsCategory {
@@ -2437,6 +2468,8 @@ model ForumReaction {
 
   @@unique([postId, userId])
   @@index([postId, type])
+  /// Cópia dos dados e anonimização por pessoa.
+  @@index([userId])
   @@map("forum_reactions")
 }
 
@@ -2553,6 +2586,8 @@ model News {
   @@index([showOnHome, status, publishedAt])
   @@index([showOnForum, status, publishedAt])
   @@index([eventId])
+  /// Filtro público por assunto.
+  @@index([categoryId])
   @@map("news")
 }
 
@@ -2765,6 +2800,21 @@ model RateLimitBucket {
 
   @@index([windowEndsAt])
   @@map("rate_limit_buckets")
+}
+
+/// Falhas seguidas de login por e-mail (PEN-053, DT-109). A chave é o hash do e-mail
+/// normalizado, sem ligação com a conta: a mesma regra vale para e-mail sem cadastro,
+/// e a resposta não revela quem tem conta. Sem IP nem navegador. Apagada no login certo,
+/// na redefinição de senha e, pela limpeza automática, 24 horas depois da última falha.
+model LoginFailureCounter {
+  id            String    @id @default(uuid()) @db.Uuid
+  keyHash       String    @unique @map("key_hash") @db.Char(64)
+  failures      Int
+  lastFailureAt DateTime  @map("last_failure_at") @db.Timestamptz(6)
+  lockedUntil   DateTime? @map("locked_until") @db.Timestamptz(6)
+
+  @@index([lastFailureAt])
+  @@map("login_failure_counters")
 }
 
 // Avisos por e-mail e WhatsApp (DT-048).

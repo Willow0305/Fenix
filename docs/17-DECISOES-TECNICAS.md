@@ -963,7 +963,7 @@ As tarefas de 10 em 10 minutos (expirar reservas, encerrar remessas) rodavam com
 
 ## DT-049 — Tempo real
 
-- **Estado:** Aceita
+- **Estado:** Aceita; o aviso `changed` genérico e o `X-Client-Id` foram substituídos pela `DT-116`
 - **Data:** 2026-10-26
 - **Aprovador:** responsável do projeto ("preciso que o sistema seja em tempo real", 2026-10-25)
 
@@ -1008,7 +1008,7 @@ Com a segunda etapa (DT-037), o código do autenticador era pedido em todo login
 
 ## DT-051 — Loja profissional e páginas públicas ao vivo
 
-- **Estado:** Aceita
+- **Estado:** Aceita; o fluxo público por assunto foi substituído pelo da `DT-116`
 - **Data:** 2026-10-26
 - **Aprovador:** responsável do projeto ("quero o sistema em tempo real por conta da loja e inscrições [...] melhora da loja e carrinho de compras e edição do item escolhido, campos que só podem aceitar numeração [...] mais imagens [...] mover a foto [...] zoom [...] imagem do item no carrinho", 2026-10-26)
 
@@ -2194,6 +2194,277 @@ A moderação só ocultava, fechava ou removia conteúdo (`DT-035`). Não havia 
 
 - testes: regras puras (`forum-sanctions.spec.ts`: prazo, em vigor, a mais longa, sugestões das regras), e-mail obrigatório (`channel-rules.spec.ts`) e integração (`forum-sanctions.int-spec.ts`: só quem modera aplica; advertência avisa no site e por e-mail sem bloquear; suspensão bloqueia publicar, responder, editar e reagir e deixa ler; liberar com motivo e só uma vez; sem prazo vale até liberar; prazo vencido libera sozinho; banco recusa apagar; regras editáveis e de volta ao inicial);
 - o texto inicial das regras precisa da revisão da diretoria (`PEN-075`).
+
+## DT-109 — Freio de tentativas de login por conta
+
+- **Estado:** Aceita; implementada em 2026-11-11
+- **Data:** 2026-11-11
+- **Aprovador:** responsável do projeto ("implemente todas as correções possíveis", sobre a análise do sistema), com a recomendação da `PEN-053`
+
+### Contexto
+
+O limite de requisições do login é por IP (10 por minuto, `DT-022`, `DT-047`). Um ataque que troca de endereço a cada tentativa conseguia testar senhas de uma mesma conta sem freio. O MFA (`DT-037`) protege administrador e diretoria, mas não as contas comuns.
+
+### Decisão
+
+- **regra** (`auth/domain/login-guard-rules.ts`): até a 4ª falha seguida no mesmo e-mail nada muda; na 5ª, novas tentativas ficam bloqueadas por 1 minuto, e cada falha depois de um bloqueio dobra o tempo (2, 4, 8 minutos) até 15 minutos. A sequência recomeça depois de 24 horas sem falha, no login certo e na redefinição de senha;
+- **bloqueado, a senha nem é conferida**: a resposta é 429 `LOGIN_TEMPORARILY_LOCKED`, com quanto esperar e a sugestão de redefinir a senha. Os bloqueios são curtos de propósito, para quem ataca não conseguir deixar a pessoa sem acesso por muito tempo; a redefinição continua disponível e libera na hora;
+- **sem revelar quem tem conta**: a contagem é por hash do e-mail normalizado (tabela `login_failure_counters`, migração `20261111100000_freio_login_por_conta`), sem ligação com a conta, e vale igual para e-mail sem cadastro: o bloqueio e a mensagem são os mesmos;
+- **aviso ao titular**: na primeira vez que a sequência chega a 5, se a conta existir e estiver ativa, ela recebe um e-mail com o que aconteceu, o link para redefinir a senha e a sugestão de ativar a verificação em duas etapas; auditoria `auth.login.locked`. O e-mail sai fora da resposta do login: esperar pelo envio deixaria só o login de quem tem conta mais lento, e o tempo de resposta revelaria o cadastro. Falha no envio não derruba o login (fica só no log, sem dado pessoal);
+- **concorrência e servidores**: cada tentativa é **reservada antes de conferir a senha**, numa transação que trava a linha do e-mail no PostgreSQL (compartilhada entre servidores, como o limite de requisições, `DT-047`). A tentativa reservada já conta como falha, e o login certo zera a sequência logo depois; assim, tentativas feitas ao mesmo tempo esperam umas pelas outras e a 5ª reservada já bloqueia as seguintes. A conta da sequência e do bloqueio fica toda na regra pura (`reserveAttempt`), sem cópia em SQL;
+- **minimização (LGPD)**: sem IP nem navegador; a linha é apagada no login certo, na redefinição e pela tarefa `login-guard.cleanup` (de hora em hora), 24 horas depois da última falha sem bloqueio em vigor.
+
+### Consequências
+
+- testes: regra pura (`login-guard-rules.spec.ts`: tempos, janela de 24 horas, reserva da tentativa, mensagem no singular e no plural) e integração (`login-guard.int-spec.ts`: bloqueio na 5ª falha mesmo com a senha certa, dez tentativas ao mesmo tempo com só cinco conferidas, mesma resposta sem cadastro, um aviso por e-mail com auditoria, bloqueio maior na falha seguinte, liberação ao vencer, redefinição de senha libera, e-mail não fica em claro e limpeza das sequências antigas);
+- revisão de 2026-11-12 (revisão de código antes do envio): a primeira versão conferia o bloqueio e só contava a falha depois de conferir a senha, em duas instruções separadas; tentativas simultâneas passavam todas pelo limite, e um login certo no meio podia derrubar a contagem com erro. Também esperava o envio do aviso. As três coisas foram corrigidas como descrito acima;
+- continua aberta a outra metade da `PEN-053`: o cadastro ainda informa "e-mail já cadastrado", e a resposta neutra depende do envio real de e-mail (`PEN-042`, `PEN-064`).
+
+## DT-110 — Arquivo restrito pela rota genérica exige a permissão do domínio
+
+- **Estado:** Aceita; implementada em 2026-11-11
+- **Data:** 2026-11-11
+- **Aprovador:** responsável do projeto ("implemente todas as correções possíveis"), com a recomendação da `PEN-054`
+
+### Contexto
+
+`GET /media/:id` abria qualquer arquivo não público para quem tivesse `files.read.restricted`. As rotas dedicadas exigem a permissão do domínio (por exemplo, `partner.documents.read` para documento de parceiro). Como só administrador e diretoria tinham as duas permissões, não havia exposição real, mas um papel personalizado com `files.read.restricted` passaria a abrir documentos confidenciais de parceiros, de atletas e comprovantes.
+
+### Decisão
+
+- regra pura em `media/domain/media-access.ts`: na rota genérica, o arquivo não público abre para quem enviou ou para quem tem `files.read.restricted` **e** a permissão de cada domínio em que ele está em uso: documento de parceiro (`partner.documents.read`), documento de atleta (`athletes.read`), anexo de lançamento do Caixa (`finance.read`), comprovante de pagamento de pedido e prova de entrega (`orders.read`) e comprovante de mensalidade (`fees.read`). Usado em mais de um domínio, exige todas;
+- a ligação apagada também conta: documento ou anexo removido (`deletedAt`) continua exigindo a permissão do domínio, porque o arquivo continua sendo o mesmo documento confidencial (revisão de 2026-11-12; a primeira versão deixava de exigir);
+- documento de parceiro ou de atleta aberto pela rota genérica fica na auditoria (`media.document.read`, com os documentos ligados ao arquivo), como nas rotas dedicadas (`DT-092`) (revisão de 2026-11-12);
+- arquivo sem domínio com rota própria (como a foto de perfil privada) segue a regra anterior;
+- sem permissão, a resposta continua 404, para não revelar que o arquivo existe;
+- as rotas dedicadas (`allowOwner`) não mudam: continuam fazendo a própria checagem e auditoria.
+
+### Consequências
+
+- a consulta das ligações (uma só, com as relações do arquivo) só acontece quando a rota genérica serve um arquivo não público a quem o enviou ou tem `files.read.restricted`;
+- testes: regra pura (`media-access.spec.ts`: cada domínio e sua permissão, mais de um domínio, nunca sem `files.read.restricted`) e integração (`media-access.int-spec.ts`: papel só com `files.read.restricted` ou só com `partner.documents.read` recebe 404; com as duas abre, e cada leitura liberada vai para a auditoria; diretoria continua abrindo; documento apagado continua exigindo a permissão do domínio).
+
+## DT-111 — Desconto de venda de parceiro estornada depois do repasse
+
+- **Estado:** Aceita; implementada em 2026-11-11
+- **Data:** 2026-11-11
+- **Aprovador:** responsável do projeto ("implemente todas as correções possíveis"), com a recomendação da `PEN-052`
+
+### Contexto
+
+Pedido com item já repassado (repasse pago) pode ser estornado ou cancelado depois; a trava `IN_PARTNER_SETTLEMENT` só vale para repasse em aberto. O valor pago ao parceiro precisava ser recuperado com um ajuste negativo digitado à mão no próximo repasse, sem ligação com a venda: nada impedia esquecer a venda ou descontá-la duas vezes.
+
+### Decisão
+
+- **sugestão:** `GET /partners/:id/settlements/recoverable` lista os itens de repasse **pago** cujo pedido está `CANCELLED` ou `REFUNDED` e que ainda não foram descontados num repasse que não foi cancelado. No formulário "Novo repasse" (Painel → Repasses), elas aparecem marcadas; a diretoria pode desmarcar a que vai combinar de outro jeito, e a desmarcada continua sugerida no próximo;
+- **desconto:** `recoverItemIds` no `POST /partners/:id/settlements`. Sob a trava do parceiro, o servidor confere de novo cada item (do mesmo parceiro, repasse pago, pedido estornado, ainda não descontado) e recusa com 409 `RECOVERY_UNAVAILABLE` se algum não servir mais. O valor descontado é o líquido pago ao parceiro pela venda (`netAmount` do item);
+- **valores:** o ajuste do repasse passa a ser o ajuste manual menos o total recuperado, e o motivo junta o da diretoria com o escrito pelo sistema ("Desconto de N vendas estornadas depois do repasse (R$ …)"). Se o desconto deixar o repasse negativo, ele é recusado (`NEGATIVE_SETTLEMENT`) com a orientação de desmarcar alguma venda, que fica para o próximo;
+- **registro:** tabela `partner_settlement_recoveries` (migração `20261111110000_recuperacao_repasse_estornado`), ligando o repasse que desconta ao item do repasse anterior; gatilho no banco recusa alterar ou apagar. Repasse cancelado não apaga o registro: a venda só volta a ser sugerida. A auditoria `settlement.created` traz a quantidade e o total recuperado; o detalhe do repasse lista as vendas descontadas;
+- **fora desta decisão:** devolução parcial (a `ReturnRequest` é por pedido e não diz qual item voltou) continua como ajuste manual; o prazo e a forma de devolução quando o parceiro não tem novo repasse continuam combinados com ele (`PEN-052`).
+
+### Consequências
+
+- testes: regra pura (`partner-rules.spec.ts`: pedido recuperável, ajuste combinado e motivo), tela (`settlement-recoveries.spec.tsx`: lista marcada, desmarcar e marcar) e integração (`settlement-recovery.int-spec.ts`: venda estornada vira sugestão, é descontada uma vez, volta ao cancelar o repasse, ajuste manual somado, desconto repetido recusado, banco recusa apagar, desconto maior que o repasse recusado e mantido para o próximo, venda de outro parceiro recusada, só `settlements.manage` vê).
+
+## DT-112 — Índices para chaves estrangeiras usadas em consultas
+
+- **Estado:** Aceita; implementada em 2026-11-11
+- **Data:** 2026-11-11
+- **Aprovador:** responsável do projeto ("implemente todas as correções possíveis"), sobre a análise do sistema
+
+### Contexto
+
+A análise de 2026-11-11 encontrou 66 chaves estrangeiras sem índice próprio (nem como primeiro campo de um índice composto). A maioria é de autoria (`createdById`, `approvedById`…), lida só junto com o registro, e de usuários que nunca são apagados fisicamente: índice ali só custaria espaço e escrita.
+
+### Decisão
+
+Indexar só as que aparecem como filtro de consulta no código:
+
+- `order_items(product_id)`: vendas por produto e avaliação de compra;
+- `news(category_id)`: filtro público de notícias por assunto;
+- `financial_transactions(cash_closing_id)`: lançamentos de um fechamento de caixa;
+- `product_reviews(user_id)` e `forum_reactions(user_id)`: cópia dos dados e anonimização por pessoa (os índices únicos existentes começam por produto e por mensagem).
+
+As demais continuam sem índice; novas entram quando uma consulta passar a filtrar por elas (`docs/27`, revisão de índices).
+
+### Consequências
+
+- migração `20261111120000_indices_chaves_estrangeiras`, só com `CREATE INDEX` (reversível sem perda de dado); no volume de um clube, o efeito é pequeno e cresce com o histórico.
+
+## DT-113 — Nomes dos módulos de cartão e de carteirinha
+
+- **Estado:** Aceita; implementada em 2026-11-11
+- **Data:** 2026-11-11
+- **Aprovador:** responsável do projeto ("implemente todas as correções possíveis"), sobre a análise do sistema
+
+### Contexto
+
+A API tinha dois módulos com nomes quase iguais e assuntos diferentes: `modules/card` (pagamento com cartão de crédito e débito, `DT-079`) e `modules/cards` (carteirinha digital de atleta e afiliado, `DT-068`). A diferença de uma letra levava a erro de leitura e de import.
+
+### Decisão
+
+- `modules/card` → `modules/card-payment`, com a classe `CardPaymentModule`;
+- `modules/cards` → `modules/member-cards`, com a classe `MemberCardsModule`;
+- só a pasta e a classe do módulo mudam; arquivos internos, serviços, rotas HTTP (como `/api/v1/cards`, `/api/v1/me/cards` e as de pagamento com cartão), permissões e tabelas continuam como estão. As decisões antigas citam os nomes da época.
+
+### Consequências
+
+- renomeação feita com `git mv` (o histórico dos arquivos é preservado); sem mudança de comportamento, coberta pelos testes existentes (`card.int-spec.ts`, `member-cards.int-spec.ts`, `card-fee-overdue.int-spec.ts`).
+
+## DT-114 — Divisão dos serviços grandes da API
+
+- **Estado:** Aceita; implementada em 2026-11-12
+- **Data:** 2026-11-11
+- **Aprovador:** responsável do projeto ("PEN-077, dividir os serviços grandes - faça isso pfv")
+
+### Contexto
+
+Quatro serviços tinham mais de 1.300 linhas e juntavam assuntos diferentes (`PEN-077`). O maior, `store/application/orders.service.ts` (2.309), reunia checkout, pagamento, mudança de situação, pedido sem conta e a montagem da visão do pedido.
+
+### Decisão
+
+- cada serviço grande vira serviços por assunto, mais um **leitor** com o que todos usam (visão, carregar o registro) e as declarações de tipo;
+- a classe original fica como **fachada**, com os mesmos métodos públicos e os mesmos tipos (`Parameters<…>`/`ReturnType<…>` do serviço do assunto). Controllers e outros módulos não mudam, e os tipos continuam exportados pelo arquivo original;
+- **só reorganização**: os métodos foram movidos inteiros, sem mudança de regra. Um script confere que o corpo de cada método original aparece idêntico em algum dos arquivos novos, tirando a troca de `this.x(` por `this.<serviço>.x(` e o `private` que sai dos métodos chamados entre serviços;
+- não há dependência circular entre os serviços novos.
+
+Pedidos (`store/application`):
+
+| Arquivo | Assunto |
+|---|---|
+| `order-view.ts` (`OrderReader`) | tipos, visão do pedido, carregar, listas, total vendido |
+| `order-checkout.service.ts` | checkout, limites por comprador, capacidade da remessa, endereço |
+| `order-payments.service.ts` | PIX automático, pagamento da diretoria, comprovante, confirmação |
+| `order-status.service.ts` | mudança de situação, cancelamentos, pronto e retirado, reserva vencida (tarefa automática) |
+| `guest-order-access.service.ts` | pedido sem conta: consulta, trazer para a conta, reenvio, WhatsApp |
+| `orders.service.ts` | fachada `OrdersService` |
+
+Mensalidades (`finance/application`):
+
+| Arquivo | Assunto |
+|---|---|
+| `fee-view.ts` (`FeeReader`) | tipos, visão da cobrança, listas, cobranças do atleta, resumo em aberto, recálculo da situação |
+| `fee-plans.service.ts` | planos, vínculo do atleta (um e em lote), fim do plano |
+| `fee-charges.service.ts` | geração do mês, desconto ou isenção, vencimento, cancelamento |
+| `fee-payments.service.ts` | PIX automático, pagamento da diretoria, comprovante, confirmação, estorno |
+| `fees.service.ts` | fachada `FeesService` |
+
+Catálogo (`store/application`):
+
+| Arquivo | Assunto |
+|---|---|
+| `catalog-view.ts` (`CatalogReader`) | tipos, ficha do produto, vitrine, lista e ficha da diretoria, categorias, endereço (slug) único |
+| `catalog-categories.service.ts` | criar, editar e apagar categoria |
+| `product-fields.service.ts` | campos de personalização |
+| `products.service.ts` | produto, afiliação como produto, situação, variações, comissão por produto |
+| `product-images.service.ts` | fotos: envio, ordem, texto alternativo, remoção |
+| `catalog.service.ts` | fachada `CatalogService` |
+
+Carteirinhas (`member-cards/application`):
+
+| Arquivo | Assunto |
+|---|---|
+| `member-card-view.ts` (`MemberCardReader`) | tipos, visual, regra da mensalidade, situação, foto, visão, "Minhas carteirinhas", criação das de atleta e diretoria |
+| `member-card-validation.service.ts` | QR ao vivo e impresso, validação pública e da diretoria, registro e limpeza das conferências |
+| `affiliation-cards.service.ts` | afiliação: ativa no pagamento, cancela no estorno, avisos de validade e divulgação |
+| `member-card-admin.service.ts` | painel: visual, regra da mensalidade atrasada, suspensão automática, visão geral, lista, ficha, mudança de situação e tarefas automáticas |
+| `cards.service.ts` | fachada `CardsService` |
+
+A chave do QR e o endereço do site, calculados da configuração no construtor original, ficam só no serviço de validação, o único que os usa.
+
+**Testes de integração:** com mais arquivos, as 50+ suítes rodando num único processo (`--runInBand`) passaram a estourar o limite de memória do Node perto do fim (a memória se acumulava de uma suíte para outra). O `test:integration` passa a usar um único processo auxiliar (`--maxWorkers=1`, ainda uma suíte por vez) que o Jest troca ao passar de 1,5 GB (`workerIdleMemoryLimit` em `jest.integration.config.cjs`). A execução ficou mais rápida (cerca de 340 s, antes cerca de 400 s).
+
+### Consequências
+
+- o maior arquivo de pedidos passa de 2.309 para 710 linhas, o de mensalidades, de 1.486 para 551, o de catálogo, de 1.394 para 526, e o de carteirinhas, de 1.492 para 480; nenhum arquivo dos quatro módulos passa de 710 linhas; o comportamento é coberto pelos testes existentes (`npm run check`, `npm run test:integration` e `npm run e2e` verdes a cada divisão).
+
+## DT-115 — Node.js 24 no CI e no campo `engines`
+
+- **Estado:** Aceita; implementada em 2026-11-12
+- **Data:** 2026-11-12
+- **Aprovador:** responsável do projeto (enviou o log do CI com falha para correção)
+
+### Contexto
+
+Desde o NestJS 12 (`DT-055`), os pacotes do Nest são só ESM e a API em CommonJS os carrega com `require`, o que o Jest só consegue a partir do Node 24.9. A imagem Docker já usava o Node 24.22.0, mas o CI continuou instalando o 22.13.0 e o `engines` aceitava `>=22.13.0`. No CI, 12 suítes de testes unitários da API falhavam ao carregar o `@nestjs/common` ("Jest's require(ESM) requires Node v24.9+"), em todo push e pull request desde a `DT-055`; o push na `dev`, ligado em 2026-11-11, só deixou isso visível.
+
+### Decisão
+
+- o CI instala o Node 24.22.0, a mesma versão da imagem Docker;
+- `engines.node` passa a `>=24.9.0`, o mínimo com que os testes da API rodam;
+- `docs/COMO-EXECUTAR.md` pede o Node 24 (24.9 ou mais novo), em vez de "22 ou 24".
+
+### Consequências
+
+- quem ainda usa Node 22 localmente vê o aviso do `npm` sobre `engines` e precisa atualizar para rodar os testes da API;
+- nenhuma mudança de código; o ambiente local (Node 24.22.0) já era o verificado.
+
+## DT-116 — Tempo real por assunto, avisado pelo banco
+
+- **Estado:** Aceita; implementada em 2026-11-12 (5 ondas)
+- **Data:** 2026-11-12
+- **Aprovador:** responsável do projeto ("Aprovado, seguindo as quatro recomendações apresentadas e a sequência de execução das ondas 1 a 5", 2026-11-12)
+- **Substitui em parte:** `DT-049` (o aviso `changed` genérico, só para a diretoria) e `DT-051` (o fluxo público por assunto)
+
+### Contexto
+
+O responsável pediu o sistema inteiro em tempo real, para todos os perfis, como em lojas e carteiras digitais: ação, pagamento, pedido e mudança de situação aparecem sozinhos para quem precisa ver, sem recarregar a página. Também pediu:
+
+- pagamentos confirmados pelo backend (webhook ou consulta oficial do intermediário), com a atualização chegando a todas as telas e perfis pertinentes;
+- uma alteração refletida em todas as áreas ligadas a ela: o pagamento confirmado atualiza o pedido ou a mensalidade, o Caixa, os indicadores e a área da pessoa, respeitando as permissões;
+- ressincronização depois de perder a conexão, sem depender só dos eventos recebidos;
+- só os componentes afetados se atualizam, preservando filtros, página, navegação e formulários em andamento;
+- processamento idempotente, sem pagamento, notificação ou mudança de situação em dobro.
+
+Antes, só quem tinha `dashboard.read` recebia o aviso `changed`, e qualquer escrita HTTP recarregava todas as telas abertas dessa pessoa. Mudanças feitas por webhook ou por tarefa automática não avisavam ninguém. Papéis personalizados, atletas, usuários e visitantes não viam nada ao vivo, fora as notificações e as páginas da loja e das seletivas.
+
+### Decisão
+
+- **o aviso sai do banco:** um gatilho (`AFTER INSERT OR UPDATE OR DELETE … FOR EACH ROW`) em 88 tabelas chama `pg_notify('fenix_changes', '<assunto>')` (migração `20261112100000_tempo_real_por_assunto`). Assim avisa toda mudança, venha de uma tela, de um webhook de pagamento, de uma tarefa automática ou de um script. O `NOTIFY` só é entregue no commit, e avisos iguais na mesma transação viram um só. Ficam de fora as tabelas de sessão, carrinho, contadores, filas e visualizações. Na tabela `users`, mudanças só de último acesso e passo do MFA não avisam;
+- **o aviso diz o assunto, nunca dados:** 26 assuntos (`orders`, `payments`, `fees`, `finance`, `store`, `forum`…), definidos em `@fenix/validation` (`realtime-topics.ts`) e usados pela API e pelo site;
+- **quem recebe é decidido na API** (`modules/realtime/domain/topic-access.ts`):
+  - assunto do painel vai para quem tem uma permissão de ler ou de agir naquela área;
+  - assunto público (loja, notícias, agenda, fórum, parceiros, times, configurações públicas) vai para todos, inclusive visitantes sem login.
+
+  Cada conexão guarda os assuntos que a pessoa pode receber. O teste de integração percorre todas as rotas `GET` do painel e confere que a permissão de cada uma recebe pelo menos um assunto da tela;
+- **um aviso por pessoa a cada 150 ms:** cada servidor junta as mudanças que chegam em sequência e manda a cada conexão um único `changed` com os assuntos que ela pode ver;
+- **cada tela recarrega só o que mostra:** `topicsOfPath` liga o caminho consultado na API aos assuntos que a tela mostra. Um pagamento (`payments`) atualiza pedido, mensalidade, Caixa, painel e área da pessoa, porque todos dependem desse assunto. A recarga usa o cache de consultas (`DT-052`): troca só os dados, mantendo filtros, página e rolagem, e espera a pessoa sair do campo que está editando;
+- **uma conexão por navegador:** a aba que segura a trava `navigator.locks` (`fenix-tempo-real:<pessoa>` ou `:publico`) abre o fluxo e repassa os eventos às outras por `BroadcastChannel`. Quando ela fecha, outra assume e pede ressincronização. Sem esses recursos no navegador, cada aba abre a sua, como antes. Com sessão, o fluxo da pessoa (lido com `fetch`, token no cabeçalho) já traz os assuntos públicos; sem sessão, o fluxo público usa o `EventSource` do navegador, ligado só enquanto uma página ao vivo estiver aberta;
+- **ressincronização:** depois de qualquer queda ou renovação da conexão, ao assumir a conexão de outra aba e ao voltar a uma aba escondida por mais de 30 s, as telas abertas buscam tudo de novo. Também reconecta na hora ao voltar a internet, e derruba a conexão que fica 60 s sem sinal de vida (o servidor manda um a cada 25 s);
+- **aviso na tela:** "Sem atualização automática. Reconectando…" só depois de 4 s sem conexão;
+- **sai o aviso por aba de origem** (`X-Client-Id`): o banco não sabe de que aba veio a mudança, e a aba que mudou recebe o aviso como as outras;
+- **páginas públicas em cache** continuam com `catalog`, enviado depois de o cache do site ser descartado (`DT-051`), agora dizendo o assunto. `GET /public/live` aceita o antigo `?topics=` e o ignora.
+
+### Ondas
+
+1. **fundação** (esta): gatilhos, assuntos, quem recebe, recarga só do que mudou, conexão dividida entre as abas, ressincronização e aviso de reconexão;
+2. **painel para toda a equipe** (implementada): papéis personalizados recebem as áreas das próprias permissões, inclusive as de agir (o teste das rotas achou `cash.reconcile` e `fees.plans.manage` sem aviso); tarefa automática avisa (teste com o fechamento de remessa pelo prazo); formulários de edição preenchidos com dados ao vivo (`useEditableCopy`) acompanham a versão nova só sem edição pendente; com edição pendente, mantêm o que foi digitado e avisam "Estes dados foram alterados em outro lugar…", com a opção de descartar. O entregador usa o link da entrega, sem login, e fica com a onda 3;
+3. **área da pessoa e pagamentos** (implementada; migração `20261112110000_tempo_real_para_o_dono`):
+   - **aviso ao dono:** gatilhos em 22 tabelas avisam também `<assunto>:<id>`, em que o id é a pessoa dona do registro (pedido, pagamento, mensalidade, carteirinha do titular e de quem comprou, inscrição em seletiva, agendamento, solicitação LGPD, perfil e papéis) e, nos pedidos, o próprio pedido. A pessoa recebe os assuntos dos próprios registros mesmo sem permissão do painel, e só eles. A função `fenix_owners_of` acha o dono pelo atleta, pela mensalidade ou pelo pedido;
+   - **pedido sem conta e entregador:** a consulta do pedido (número e código) e o link da entrega devolvem `liveKey` = `<id do pedido>.<HMAC-SHA256 de 16 bytes>`, com chave derivada da chave de dados (HKDF, rótulo `realtime-watch-v1`). `GET /public/live?watch=<chaves>` (até 5) acompanha esses pedidos. Chave inválida é ignorada sem erro, e o aviso continua sem dados. A tela abre uma conexão própria só enquanto está aberta, e o link do entregador deixa de trazer a chave depois da entrega;
+   - **pagamento confirmado pelo backend:** PIX e cartão já eram confirmados só pelo intermediário (webhook com assinatura conferida, consulta oficial e tarefa a cada 2 min), nunca pelo navegador. Agora a baixa avisa, no mesmo commit, o pedido ou a mensalidade, o Caixa, o painel e a área da pessoa. A tela de PIX e a de cartão conferem na hora em que o aviso chega, e mantêm a conferência a cada 5 s;
+   - **idempotência conferida:** aviso repetido do intermediário é descartado pela chave única do evento; a baixa trava a cobrança e só acontece se ela ainda estiver pendente; as notificações têm chave de deduplicação; avisos de tempo real repetidos na mesma transação viram um só. Teste novo: três conferências simultâneas da mesma cobrança geram uma baixa, um lançamento no Caixa e nenhuma notificação a mais;
+4. **site público e comunidade** (implementada):
+   - **cache do site:** a mudança pública avisada pelo banco, venha de onde vier (tela, tarefa automática, webhook), descarta o cache do site e só então manda `catalog` com o assunto. Antes, só as escritas pela API descartavam o cache. As páginas em cache são as dos assuntos públicos, menos o fórum: as telas do fórum buscam direto na API, e cada reação descartaria o cache inteiro. Com vários servidores, cada um descarta o cache uma vez por mudança (o pedido ao site é idempotente);
+   - **páginas ao vivo:** início, notícias (lista e leitura), agenda e evento, times, parceiros, benefícios e afiliação, além das que já eram ao vivo (loja, produto, carrinho, seletivas). A página busca os dados de novo mantendo a rolagem e os campos;
+   - **"Há novidades":** nas páginas de leitura (notícia, lista de notícias, tópicos e conversa do fórum), o conteúdo novo não entra sozinho. Aparece "Há novidades nesta página. Atualizar", e a pessoa decide. Para não avisar a própria resposta, a tela confere em segundo plano e só avisa se o conteúdo for de fato diferente. Depois de uma queda da conexão, a tela busca de novo mesmo assim (`useResource(…, { live: 'notify' })`);
+   - **visitantes:** até 30 conexões públicas por IP em cada servidor (antes, 6), porque redes de celular põem muitos visitantes atrás do mesmo IP. O aviso "Reconectando…" aparece só com sessão: para o visitante, a página continua funcionando, só sem se atualizar sozinha;
+5. **prova final** (implementada):
+   - **E2E** (`e2e/tests/realtime.spec.ts`, celular e computador): a mudança é gravada direto no banco, como numa tarefa ou num webhook, e a tela aberta mostra o novo sem recarregar (uma marca na janela prova que a página não foi recarregada). Cenários: visitante vendo o produto mudar; equipe vendo o cadastro novo no Caixa em duas abas, com a segunda aba sem conexão própria e assumindo quando a primeira fecha; fórum mostrando "Há novidades" sem trocar a lista até a pessoa pedir;
+   - **carga:** 300 conexões reais de 12 endereços recebem a mesma mudança em cerca de 200 ms (p95 203 ms), ver `docs/14-TESTES.md`;
+   - **depois da revisão de interface:** o "Há novidades" fica abaixo do cabeçalho também em celular com entalhe (a área segura soma com a altura do cabeçalho); o "Reconectando…" fica acima da barra de salvar fixa dos formulários; descartar as próprias edições no aviso de edição pode ser desfeito; a tela de repasses diz que está carregando as vendas a descontar enquanto o botão espera;
+   - **várias instâncias do site e medidas (PEN-078):** `SITE_REVALIDATE_URLS` lista o endereço interno de cada instância, e a API descarta o cache de todas ao mesmo tempo. Medido localmente: de 10 a 13 KiB do heap da API por conexão, e cerca de 0,5 ms a mais por gravação com os gatilhos (ver `docs/14-TESTES.md`);
+   - **partidas e resultados:** ficam nos eventos (`matches` e `external_matches` avisam `events` e `teams`), e início, agenda e evento já se atualizam com eles;
+   - **ajustes achados na prova:** sem sessão, as telas que buscam direto na API (fórum, horários de parceiros) não ligavam o fluxo público; agora a consulta de assunto público o liga enquanto a tela está aberta (`showsPublicTopic`). O fluxo público só abre depois de a conferência do login terminar sem sessão, para não abrir e trocar logo pelo da pessoa;
+
+### Consequências
+
+- toda transação que escreve numa das tabelas faz `NOTIFY`, e o PostgreSQL ordena os commits que avisam. Para o volume do clube isso não pesa; se pesar, o gatilho pode passar a ser por comando (`FOR EACH STATEMENT`);
+- tabela nova que aparece em tela precisa de gatilho na migração dela, ou a tela não se atualiza sozinha;
+- a aba que fez a mudança também busca de novo (antes não buscava): uma consulta a mais, em troca de atualizar as outras partes da tela ligadas à mudança;
+- sem a conexão de escuta (`REALTIME=off` ou banco indisponível), os avisos do banco não chegam até ela voltar; a ressincronização na reconexão cobre o intervalo.
+- conexões longas deixaram visível uma corrida antiga: a API fechava em 5 s (padrão do Node) a conexão ociosa que o proxy reaproveita por mais tempo (Nginx, 60 s), e o pedido que saía nela voltava 500/502. A API passa a esperar 65 s (`keepAliveTimeout`, com `headersTimeout` 1 s maior).
+- **junção com o trabalho de Ao vivo e imagem (2026-12-07):** ao juntar a `dev` local (DT-117 a DT-121) com esta decisão, entram dois assuntos (28 no total): `live` (transmissão ao vivo), público e na lista `PUBLIC_TOPICS` da API, que descarta o cache da página "Ao vivo"; e `drive` (Google Drive do clube), só para quem tem `drive.save` ou `drive.connect`. A migração `20261207100000_tempo_real_ao_vivo_e_imagem` põe gatilhos em `live_streams` (`live`) e em `image_authorizations` (`athletes`, também para o dono); a `20261207110000_tempo_real_google_drive`, em `google_drive_connections` e `google_drive_uploads` (`drive`). O teste de integração que confere que toda tela do painel recebe um assunto cobre as telas novas.
 
 ## DT-117 — Transmissão ao vivo de jogos pelo YouTube
 

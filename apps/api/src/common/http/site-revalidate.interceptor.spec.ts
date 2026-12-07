@@ -2,7 +2,10 @@ import type { CallHandler, ExecutionContext } from '@nestjs/common';
 import { lastValueFrom, of } from 'rxjs';
 
 import type { AppConfig } from '../config/app-config';
-import type { RealtimeService } from '../realtime/realtime.service';
+import type { RealtimeTopic } from '@fenix/validation';
+
+import { PUBLIC_REALTIME_TOPICS } from '../../modules/realtime/domain/topic-access';
+import { PUBLIC_TOPICS, type RealtimeService } from '../realtime/realtime.service';
 import {
   publicTopicsOf,
   SiteRevalidateInterceptor,
@@ -27,16 +30,24 @@ describe('SiteRevalidateInterceptor', () => {
   const publish = jest.fn().mockImplementation(async () => {
     calls.push('aviso');
   });
+  let databaseChange: (topics: readonly RealtimeTopic[]) => void = () => undefined;
+  const onChanges = (listener: (topics: readonly RealtimeTopic[]) => void) => {
+    databaseChange = listener;
+
+    return () => undefined;
+  };
 
   function interceptor(enabled: boolean): SiteRevalidateInterceptor {
     const config = {
       values: {
-        siteRevalidate: enabled ? { url: 'http://web/api/site-revalidate', secret: 's3cr3t' } : null
+        siteRevalidate: enabled
+          ? { urls: ['http://web/api/site-revalidate'], secret: 's3cr3t' }
+          : null
       }
     } as unknown as AppConfig;
 
     return new SiteRevalidateInterceptor(
-      new SiteRevalidateService(config, { publish } as unknown as RealtimeService)
+      new SiteRevalidateService(config, { publish, onChanges } as unknown as RealtimeService)
     );
   }
 
@@ -73,10 +84,52 @@ describe('SiteRevalidateInterceptor', () => {
     );
     await jest.advanceTimersByTimeAsync(1_000);
 
-    expect(calls).toEqual(['cache', 'aviso']);
-    expect(publish).toHaveBeenCalledWith([{ topic: 'store' }, { topic: 'tryouts' }], {
-      type: 'catalog'
-    });
+    expect(calls).toEqual(['cache', 'aviso', 'aviso']);
+    expect(publish).toHaveBeenCalledWith(
+      { topic: 'store' },
+      { type: 'catalog', topics: ['store'] }
+    );
+    expect(publish).toHaveBeenCalledWith(
+      { topic: 'tryouts' },
+      { type: 'catalog', topics: ['tryouts'] }
+    );
+  });
+
+  it('mudança avisada pelo banco (tarefa, webhook) descarta o cache e avisa só as páginas em cache', async () => {
+    interceptor(true);
+    databaseChange(['news', 'forum', 'orders']);
+    await jest.advanceTimersByTimeAsync(1_000);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(publish).toHaveBeenCalledTimes(1);
+    expect(publish).toHaveBeenCalledWith({ topic: 'news' }, { type: 'catalog', topics: ['news'] });
+  });
+
+  it('com várias instâncias do site, descarta o cache de cada uma', async () => {
+    const config = {
+      values: {
+        siteRevalidate: {
+          urls: ['http://web-1/api/site-revalidate', 'http://web-2/api/site-revalidate'],
+          secret: 's3cr3t'
+        }
+      }
+    } as unknown as AppConfig;
+
+    new SiteRevalidateService(config, { publish, onChanges } as unknown as RealtimeService);
+    databaseChange(['store']);
+    await jest.advanceTimersByTimeAsync(1_000);
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      'http://web-1/api/site-revalidate',
+      'http://web-2/api/site-revalidate'
+    ]);
+    expect(calls).toEqual(['cache', 'cache', 'aviso']);
+  });
+
+  it('páginas em cache são as públicas, menos o fórum', () => {
+    expect([...PUBLIC_TOPICS].sort()).toEqual(
+      PUBLIC_REALTIME_TOPICS.filter((topic) => topic !== 'forum').sort()
+    );
   });
 
   it('ignora leituras, login, conta própria e carrinho', async () => {
@@ -99,7 +152,10 @@ describe('SiteRevalidateInterceptor', () => {
     await jest.advanceTimersByTimeAsync(1_000);
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(publish).toHaveBeenCalledWith([{ topic: 'store' }], { type: 'catalog' });
+    expect(publish).toHaveBeenCalledWith(
+      { topic: 'store' },
+      { type: 'catalog', topics: ['store'] }
+    );
   });
 });
 
