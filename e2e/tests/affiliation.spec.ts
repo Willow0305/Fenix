@@ -36,10 +36,10 @@ test('aba Afiliação: abas, endereço antigo e novo plano', async ({ page, requ
   await expect(tolerance).toHaveValue('10');
   await tolerance.fill('15');
   await page.getByRole('button', { name: 'Salvar prazo' }).click();
-  await expect(page.getByText('Prazo salvo.')).toBeVisible();
+  await expect(page.getByText('Prazo salvo.').filter({ visible: true })).toBeVisible();
   await tolerance.fill('10');
   await page.getByRole('button', { name: 'Salvar prazo' }).click();
-  await expect(page.getByText('Prazo salvo.')).toBeVisible();
+  await expect(page.getByText('Prazo salvo.').filter({ visible: true })).toBeVisible();
 
   await page.goto('/admin/afiliacao/planos?novo=1');
   await page.getByLabel(/^Nome/).fill(`Afiliação E2E ${info.project.name}`);
@@ -59,7 +59,7 @@ test('aba Afiliação: abas, endereço antigo e novo plano', async ({ page, requ
   await page.getByLabel(/^Título/).fill('Desconto em armações');
   await page.getByLabel(/^Desconto/).fill('15');
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Benefício criado.')).toBeVisible();
+  await expect(page.getByText('Benefício criado.').filter({ visible: true })).toBeVisible();
   await expect(page.getByText(`Ótica ${info.project.name}`)).toBeVisible();
   await expectNoHorizontalScroll(page);
   if (process.env['SHOTS_DIR']) {

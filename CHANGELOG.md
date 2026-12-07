@@ -6,6 +6,16 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não publicado]
 
+### Next.js 16.4.6 e testes ponta a ponta (2026-12-07)
+
+#### Segurança
+
+- Next.js 16.4.2 → 16.4.6: corrige sete avisos de segurança moderados (cache, imagens SVG, cookies em rotas Edge, respostas repassadas). O `next build` não para mais com o aviso de versão vulnerável (DT-123, PEN-084). Depois do `git pull`, rode `npm ci` com o servidor parado.
+
+#### Corrigido
+
+- testes ponta a ponta da prestação de contas, papéis e afiliação conferem o aviso visível: o anunciador do leitor de tela repete o texto por alguns segundos e o teste às vezes achava os dois.
+
 ### Link "Voltar" em todas as páginas (2026-12-07)
 
 #### Adicionado

@@ -55,7 +55,7 @@ test('administração cria um papel com permissões por área (DT-078)', async (
   }
 
   await page.getByRole('button', { name: 'Criar papel' }).click();
-  await expect(page.getByText('Papel criado.')).toBeVisible();
+  await expect(page.getByText('Papel criado.').filter({ visible: true })).toBeVisible();
   await expect(
     page.getByRole('heading', { name: `Atendimento ${info.project.name}` })
   ).toBeVisible();
@@ -67,5 +67,7 @@ test('diretoria confere carteirinha inválida com detalhe', async ({ page, reque
   await signIn(page, ADMIN.email, ADMIN.password, secret);
   await page.goto('/validar/c1.invalido');
   await expect(page.getByRole('heading', { name: 'INVÁLIDA' })).toBeVisible();
-  await expect(page.getByText(/não é uma carteirinha do clube/)).toBeVisible();
+  await expect(
+    page.getByText(/não é uma carteirinha do clube/).filter({ visible: true })
+  ).toBeVisible();
 });

@@ -2638,3 +2638,25 @@ Das 108 páginas, só 17 tinham um jeito de voltar, e cada uma de um jeito: no p
 - página nova ganha o link sozinha; se ela for destino de outras, o texto entra em `BACK_LABELS`. O teste `back-navigation.spec.ts` lê todas as páginas de `app/` e falha se alguma ficar sem jeito de voltar, se o destino não existir ou se uma página "com destino próprio" não mostrar o link;
 - seletores de teste ponta a ponta que procuram links por parte do nome podem achar também o "Voltar …"; use o nome exato;
 - a área de toque do link cresce por pseudo-elemento, sem mudar o espaçamento; o link some na impressão.
+
+## DT-123 — Next.js 16.4.6
+
+- **Estado:** Aceita; implementada em 2026-12-07
+- **Data:** 2026-12-07
+- **Aprovador:** responsável do projeto ("não, só atualiza", sobre atualizar o Next.js na própria `dev`)
+
+### Contexto
+
+A 16.4.2 estava nas faixas de sete avisos de segurança moderados do Next.js (GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vvgp-ww4w-46vf), todos corrigidos depois da 16.4.4, e o `next build` passou a parar com `SecurityFatalError`, o que bloqueava o E2E (`PEN-084`).
+
+### Decisão
+
+- **16.4.6, a correção na mesma linha 16.4;** o `npm audit` sugeria a 16.5.1, mas trocar de versão menor não era preciso para as correções;
+- só o pacote `next` muda (com os binários `@next/swc-*` e o `postcss` interno dele); nenhuma outra dependência.
+
+### Consequências
+
+- quem já tem o projeto roda `npm ci` depois do `git pull`, com o servidor de desenvolvimento parado (no Windows, o binário do Next em uso não pode ser trocado);
+- validado numa instalação limpa: `npm run check` e a suíte E2E (as duas falhas restantes são da `PEN-085`, anteriores a esta mudança);
+- o `npm audit` ainda aponta 33 avisos em outras dependências (1 crítico, 4 altos), fora do escopo desta decisão.
+

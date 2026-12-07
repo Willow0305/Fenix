@@ -30,7 +30,10 @@ test('diretoria emite a prestação de contas e baixa o PDF', async ({ page, req
   await page.getByRole('button', { name: 'Emitir prestação de contas' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Emitir' }).click();
 
-  const notice = page.getByText(/^Prestação de contas PC-\d{4}-\d{3}.* emitida\./);
+  // O aviso também vai, escondido, para o anunciador do leitor de tela (DT-106): só o visível.
+  const notice = page
+    .getByText(/^Prestação de contas PC-\d{4}-\d{3}.* emitida\./)
+    .filter({ visible: true });
 
   await expect(notice).toBeVisible();
 
@@ -45,8 +48,7 @@ test('diretoria emite a prestação de contas e baixa o PDF', async ({ page, req
 
   await page.getByLabel('Código de conferência').fill(code.toLowerCase());
   await page.getByRole('button', { name: 'Conferir' }).click();
-  // O aviso também vai, escondido, para o anunciador do leitor de tela (DT-106): confere o visível.
-  await expect(page.locator('.alert').getByText(/É a versão em vigor\./)).toBeVisible();
+  await expect(page.getByText(/É a versão em vigor\./).filter({ visible: true })).toBeVisible();
   await expectNoHorizontalScroll(page);
   expect(watcher.problems).toEqual([]);
 });
