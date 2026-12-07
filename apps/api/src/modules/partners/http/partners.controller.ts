@@ -328,7 +328,7 @@ export class PartnersController {
     sendFile(res, await this.partners.documentFile(actor, id, documentId, meta));
   }
 
-  /** "Salvar no Drive" (DT-112): documento do parceiro, em "Documentos de parceiros". */
+  /** "Salvar no Drive" (DT-120): documento do parceiro, em "Documentos de parceiros". */
   @Post('partners/:id/documents/:documentId/drive')
   @ApiBearerAuth()
   @HttpCode(200)

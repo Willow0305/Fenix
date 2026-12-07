@@ -76,9 +76,9 @@
 | RCF-013 | Permitir categoria, resumo, slug, compartilhamento e publicação imediata/agendada de notícia. | Slug publicado é único; agendamento usa instante UTC e os canais exibem no momento configurado. | Briefing §11 | 7 |
 | RCF-014 | Configurar história, favicon, capa, cores, PIX, dados bancários, termos, privacidade, regras e notificações do time. | Campo é editável sem deploy por autorizado e possui visibilidade pública/privada explícita. | Briefing §12 | 1–7 |
 | RCF-015 | Verificar e-mail somente se a capacidade e sua fase forem aprovadas em `PEN-008`/`PEN-013`. | Quando implementado, o token é único, expira, não aparece em log e a verificação é idempotente. | Briefing §15 | Condicional |
-| RCF-016 | Transmitir jogos ao vivo no site, com o vídeo no YouTube do clube, e avisar quem pediu avisos de jogos. | Só link do YouTube é aceito; uma transmissão no ar por vez; o site mostra a que está no ar, as próximas e as gravações; o aviso sai uma vez por transmissão. | Pedido do responsável, 2026-12-03 (`DT-109`) | 9 |
-| RCF-017 | Salvar no Google Drive do clube, com o botão "Salvar no Drive", a prestação de contas, os relatórios, os comprovantes (Caixa, mensalidades e loja), a declaração do responsável, o termo de imagem assinado e os documentos de parceiros. | Conexão só pelo administrador, com acesso apenas aos arquivos do sistema e token cifrado; cada envio exige a permissão do documento, não duplica o mesmo arquivo, guarda de quem são os dados e fica registrado; a cópia pode ser apagada do Drive com motivo, a pedido do titular. | Pedido do responsável, 2026-12-03 e 2026-12-04 (`DT-110`, `DT-112`) | 9 |
-| RCF-018 | Registrar a autorização de uso de imagem e voz de cada atleta, por um termo versionado com os usos marcados um a um. | Menor só com o responsável, com o termo assinado guardado; maior de idade também pela própria conta; retirada a qualquer momento; histórico imutável; o Ao vivo mostra quem não autorizou transmissões. | Pedido do responsável, 2026-12-04 (`DT-111`) | 9 |
+| RCF-016 | Transmitir jogos ao vivo no site, com o vídeo no YouTube do clube, e avisar quem pediu avisos de jogos. | Só link do YouTube é aceito; uma transmissão no ar por vez; o site mostra a que está no ar, as próximas e as gravações; o aviso sai uma vez por transmissão. | Pedido do responsável, 2026-12-03 (`DT-117`) | 9 |
+| RCF-017 | Salvar no Google Drive do clube, com o botão "Salvar no Drive", a prestação de contas, os relatórios, os comprovantes (Caixa, mensalidades e loja), a declaração do responsável, o termo de imagem assinado e os documentos de parceiros. | Conexão só pelo administrador, com acesso apenas aos arquivos do sistema e token cifrado; cada envio exige a permissão do documento, não duplica o mesmo arquivo, guarda de quem são os dados e fica registrado; a cópia pode ser apagada do Drive com motivo, a pedido do titular. | Pedido do responsável, 2026-12-03 e 2026-12-04 (`DT-118`, `DT-120`) | 9 |
+| RCF-018 | Registrar a autorização de uso de imagem e voz de cada atleta, por um termo versionado com os usos marcados um a um. | Menor só com o responsável, com o termo assinado guardado; maior de idade também pela própria conta; retirada a qualquer momento; histórico imutável; o Ao vivo mostra quem não autorizou transmissões. | Pedido do responsável, 2026-12-04 (`DT-119`) | 9 |
 
 ## Estado de implementação
 
@@ -147,7 +147,7 @@ Atualizado em 19/10/2026. "Parcial" indica que a parte da fase entregue está im
 | RCF-014 | parcial | 1–7 | história, cores, PIX, termos, regras; notificações configuráveis pendentes | `team-settings` |
 | RCF-015 | pendente | condicional | verificação de e-mail (não bloqueante por decisão, `PEN-008`) | — |
 | RCF-016 | implementado | 9 | página "Ao vivo", painel de transmissões e aviso de início | `/ao-vivo`, `live-streams` |
-| RCF-017 | implementado | 9 | conexão OAuth da conta do clube e botão nas três telas; envio real depende do cliente OAuth do clube (`PEN-078`) | `google-drive`, `*/drive` |
+| RCF-017 | implementado | 9 | conexão OAuth da conta do clube e botão nas três telas; envio real depende do cliente OAuth do clube (`PEN-081`) | `google-drive`, `*/drive` |
 
 ## Rastreabilidade por módulo
 

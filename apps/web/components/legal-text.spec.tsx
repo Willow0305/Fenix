@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { parseLegalText } from '../lib/legal-text';
 import { LegalText } from './legal-text';
 
-describe('texto jurídico formatado (DT-113)', () => {
+describe('texto jurídico formatado (DT-121)', () => {
   it('reconhece títulos numerados, subtítulos, listas e parágrafos', () => {
     const blocks = parseLegalText(
       [

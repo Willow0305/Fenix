@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /**
- * Único acesso pedido ao Google (DT-110): só os arquivos e pastas que o próprio sistema cria.
+ * Único acesso pedido ao Google (DT-118): só os arquivos e pastas que o próprio sistema cria.
  * O sistema não vê nem mexe no resto do Drive do clube.
  */
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
@@ -14,7 +14,7 @@ export type DriveDocumentKind =
   | 'PAYMENT_RECEIPT'
   | 'PARTNER_DOCUMENT';
 
-/** De quem são os dados pessoais do arquivo, para atender pedido de titular (DT-112). */
+/** De quem são os dados pessoais do arquivo, para atender pedido de titular (DT-120). */
 export type DriveSubjectKind = 'ATHLETE' | 'USER' | 'PARTNER';
 
 export const DRIVE_ROOT_FOLDER = 'Fênix Vôlei - documentos do sistema';

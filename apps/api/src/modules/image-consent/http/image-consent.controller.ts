@@ -115,7 +115,7 @@ function usesOf(body: UsesDto): ImageUses {
   };
 }
 
-/** Termo de autorização de uso de imagem e voz (DT-111). */
+/** Termo de autorização de uso de imagem e voz (DT-119). */
 @ApiTags('Autorização de imagem')
 @ApiBearerAuth()
 @Controller()
@@ -205,7 +205,7 @@ export class ImageConsentController {
     sendFile(res, await this.consent.file(actor, id, authorizationId, meta));
   }
 
-  /** "Salvar no Drive" (DT-112): o termo assinado, na pasta "Documentos de atletas". */
+  /** "Salvar no Drive" (DT-120): o termo assinado, na pasta "Documentos de atletas". */
   @Post('athletes/:id/image-authorizations/:authorizationId/drive')
   @HttpCode(200)
   @RequirePermissions(

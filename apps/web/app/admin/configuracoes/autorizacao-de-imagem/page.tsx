@@ -19,7 +19,7 @@ import { LEGAL_TEXT_FORMAT_HINT } from '../../../../lib/legal-text';
 import { useResource } from '../../../../lib/use-resource';
 
 /**
- * Texto do termo de autorização de uso de imagem (DT-111). Cada alteração vira uma versão
+ * Texto do termo de autorização de uso de imagem (DT-119). Cada alteração vira uma versão
  * nova; autorizações já assinadas continuam ligadas à versão que a pessoa assinou.
  */
 export default function ImageTermSettingsPage() {

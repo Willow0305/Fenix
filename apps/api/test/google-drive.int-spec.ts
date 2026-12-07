@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 import { createTestContext, PNG_1X1, type TestContext, tokenFor } from './helpers';
 
-/** Google Drive do clube com o botão "Salvar no Drive" (DT-110), com o Google simulado. */
-describe('Google Drive (DT-110)', () => {
+/** Google Drive do clube com o botão "Salvar no Drive" (DT-118), com o Google simulado. */
+describe('Google Drive (DT-118)', () => {
   let ctx: TestContext;
   let admin: { token: string; id: string };
   let board: { token: string; id: string };

@@ -1165,7 +1165,7 @@ export class StoreAdminController {
     sendFile(res, await this.orders.paymentAttachmentForOrder(id, paymentId, attachmentId));
   }
 
-  /** "Salvar no Drive" (DT-112): comprovante do pedido, em "Comprovantes de pagamento". */
+  /** "Salvar no Drive" (DT-120): comprovante do pedido, em "Comprovantes de pagamento". */
   @Post('orders/:id/payments/:paymentId/attachments/:attachmentId/drive')
   @HttpCode(200)
   @RequirePermissions(

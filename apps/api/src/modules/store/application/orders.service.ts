@@ -1595,7 +1595,7 @@ export class OrdersService implements OnModuleInit {
     return this.media.read(attachment.mediaFileId, undefined, true);
   }
 
-  /** Conta de quem comprou (titular dos dados no Drive, DT-112); nula na compra sem conta. */
+  /** Conta de quem comprou (titular dos dados no Drive, DT-120); nula na compra sem conta. */
   async orderCustomer(orderId: string): Promise<string | null> {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },

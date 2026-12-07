@@ -58,8 +58,8 @@ function clubAddress(team: PublicTeam | null): string | null {
 }
 
 /**
- * Termo de autorização de uso de imagem e voz (DT-111) para imprimir e assinar, em folha A4
- * (DT-113). Aberto pela ficha do atleta (`?atleta=`), já traz o nome; aberto pelo site, sai em
+ * Termo de autorização de uso de imagem e voz (DT-119) para imprimir e assinar, em folha A4
+ * (DT-121). Aberto pela ficha do atleta (`?atleta=`), já traz o nome; aberto pelo site, sai em
  * branco.
  */
 function ImageAuthorizationForm() {

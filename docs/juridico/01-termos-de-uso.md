@@ -124,7 +124,7 @@ Se você for consumidor, pode buscar seus direitos no foro do seu domicílio (C�
   menor criada pela diretoria (`DT-092`), desistência de personalizados que pode ser recusada
   (`DT-095`), cartão só com conta (`DT-100`), remessa abaixo do mínimo com devolução de 100%
   (`PEN-032`), advertência e suspensão no fórum (`DT-108`), transmissões e termo de imagem
-  (`DT-109`, `DT-111`).
+  (`DT-117`, `DT-119`).
 - O fórum passa a remeter às Regras do Fórum (`docs/juridico/05`).
 - Entrou o item 19, com o foro do domicílio do consumidor.
 

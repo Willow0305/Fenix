@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     'Termo para autorizar o uso de fotos, vídeos e transmissões de jogos com atletas do Fênix Vôlei.'
 };
 
-/** Termo de autorização de uso de imagem e voz (DT-111), para ler antes de assinar. */
+/** Termo de autorização de uso de imagem e voz (DT-119), para ler antes de assinar. */
 export default async function ImageAuthorizationPage() {
   const term = await serverGet<ImageTerm>('/public/image-authorization-term', 300);
 

@@ -8,7 +8,7 @@
 |---|---|
 | Preparado em | 04/12/2026 |
 | Quando é usada | A diretoria cria a conta de um atleta menor de 18 anos que faz parte do time (`DT-088`, `DT-092`) |
-| Como funciona | A diretoria imprime pela ficha do atleta; um dos responsáveis preenche e assina; a diretoria anexa a foto ou o PDF na ficha, como documento confidencial de leitura restrita e auditada. A cópia pode ir ao Google Drive do clube (`DT-112`) |
+| Como funciona | A diretoria imprime pela ficha do atleta; um dos responsáveis preenche e assina; a diretoria anexa a foto ou o PDF na ficha, como documento confidencial de leitura restrita e auditada. A cópia pode ir ao Google Drive do clube (`DT-120`) |
 
 ## O que a conta do atleta menor permite
 

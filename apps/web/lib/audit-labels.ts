@@ -175,13 +175,13 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<string, string>> = {
   'forum.sanction.suspended': 'Fórum: pessoa suspensa',
   'forum.sanction.lifted': 'Fórum: suspensão encerrada',
   'forum.rules.updated': 'Regras do fórum alteradas',
-  // Ao vivo (DT-109)
+  // Ao vivo (DT-117)
   'live.created': 'Transmissão ao vivo cadastrada',
   'live.updated': 'Transmissão ao vivo alterada',
   'live.started': 'Transmissão colocada no ar',
   'live.ended': 'Transmissão encerrada',
   'live.deleted': 'Transmissão excluída',
-  // Google Drive (DT-110)
+  // Google Drive (DT-118)
   'drive.connected': 'Conta Google do clube conectada ao Drive',
   'drive.disconnected': 'Conta Google do clube desconectada do Drive',
   'drive.access_lost': 'Google recusou o acesso ao Drive (conectar de novo)',

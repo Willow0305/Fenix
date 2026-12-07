@@ -1,4 +1,4 @@
-/** Transmissão ao vivo de jogos pelo YouTube (DT-109). */
+/** Transmissão ao vivo de jogos pelo YouTube (DT-117). */
 export type LiveStatus = 'SCHEDULED' | 'LIVE' | 'ENDED';
 
 export const LIVE_STATUS_LABELS: Record<LiveStatus, string> = {

@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 import { createTestContext, PNG_1X1, type TestContext, tokenFor } from './helpers';
 
-/** Mais documentos no Drive e remoção da cópia a pedido do titular (DT-112, PEN-077). */
-describe('Documentos no Drive e pedido de titular (DT-112)', () => {
+/** Mais documentos no Drive e remoção da cópia a pedido do titular (DT-120, PEN-080). */
+describe('Documentos no Drive e pedido de titular (DT-120)', () => {
   let ctx: TestContext;
   let admin: { token: string; id: string };
   let board: { token: string; id: string };

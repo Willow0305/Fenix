@@ -1,4 +1,4 @@
-/** Google Drive do clube (DT-110). */
+/** Google Drive do clube (DT-118). */
 export type DriveDocumentKind =
   | 'ACCOUNTABILITY_REPORT'
   | 'REPORT_CSV'
@@ -44,7 +44,7 @@ export interface DriveUploadRow {
   readonly uploadedBy: string | null;
   readonly createdAt: string;
   readonly currentAccount: boolean;
-  /** De quem são os dados do arquivo (DT-112). */
+  /** De quem são os dados do arquivo (DT-120). */
   readonly subjectKind: 'ATHLETE' | 'USER' | 'PARTNER' | null;
   readonly subjectId: string | null;
   /** Cópia apagada do Drive; o registro do envio continua. */

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 function Player({ stream }: { readonly stream: LiveStream }) {
   return (
     <div className="video-frame">
-      {/* Player sem cookies até o play; nada do YouTube roda fora deste quadro (DT-109). */}
+      {/* Player sem cookies até o play; nada do YouTube roda fora deste quadro (DT-117). */}
       <iframe
         src={youtubeEmbedUrl(stream.youtubeVideoId)}
         title={`Vídeo: ${stream.title}`}
@@ -40,7 +40,7 @@ function EventLink({ stream }: { readonly stream: LiveStream }) {
 }
 
 /**
- * Ao vivo (DT-109): a transmissão no ar, as próximas e as gravações. O vídeo fica no YouTube
+ * Ao vivo (DT-117): a transmissão no ar, as próximas e as gravações. O vídeo fica no YouTube
  * do clube; a página recarrega sozinha quando a diretoria coloca no ar ou encerra.
  */
 export default async function LivePageView({

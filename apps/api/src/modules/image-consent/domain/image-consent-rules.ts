@@ -1,9 +1,9 @@
 /**
- * Autorização de uso de imagem e voz de atletas (DT-111).
+ * Autorização de uso de imagem e voz de atletas (DT-119).
  *
  * Fundamentos: Constituição, art. 5º, X e XXVIII, "a"; Código Civil, art. 20; ECA
  * (Lei 8.069/1990), arts. 17 e 18; LGPD (Lei 13.709/2018), arts. 7º, I, 8º, 14 e 18.
- * O texto-modelo abaixo precisa de revisão jurídica antes de valer para dados reais (PEN-079).
+ * O texto-modelo abaixo precisa de revisão jurídica antes de valer para dados reais (PEN-082).
  */
 
 /** Usos que a pessoa marca um a um: autorização genérica é nula (LGPD, art. 8º, § 4º). */

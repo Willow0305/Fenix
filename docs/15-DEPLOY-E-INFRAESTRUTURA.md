@@ -130,7 +130,7 @@ Variáveis implementadas (valores de exemplo em `.env.example`):
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | servidor SMTP do provedor; 587 com STARTTLS obrigatório ou 465 com TLS | com `MAIL_DRIVER=smtp` |
 | `WHATSAPP_DRIVER`, `WHATSAPP_OUTBOX_DIR` | `off` (padrão em produção), `outbox` (teste, padrão fora de produção) ou `cloud` (Meta) (DT-048) | não |
 | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANGUAGE`, `WHATSAPP_API_VERSION` | WhatsApp Cloud API: número, token permanente do usuário de sistema e modelo aprovado (padrão `fenix_aviso`, `pt_BR`, `v23.0`) | com `WHATSAPP_DRIVER=cloud` |
-| `DRIVE_DRIVER`, `DRIVE_OUTBOX_DIR` | Google Drive do clube: `off` (padrão em produção), `outbox` (teste, padrão fora de produção, grava em pasta local) ou `google` (DT-110) | não |
+| `DRIVE_DRIVER`, `DRIVE_OUTBOX_DIR` | Google Drive do clube: `off` (padrão em produção), `outbox` (teste, padrão fora de produção, grava em pasta local) ou `google` (DT-118) | não |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_DRIVE_REDIRECT_URI` | cliente OAuth "Aplicativo da Web" do Google Cloud do clube; o retorno padrão é `<WEB_ORIGIN>/admin/configuracoes/google-drive` | com `DRIVE_DRIVER=google` |
 | `ALLOW_LOCAL_ADAPTERS_IN_PRODUCTION` | opt-in explícito para adaptadores locais | — |
 | `STORE_RESERVATION_HOURS` | validade da reserva de pedido não pago (padrão 72) | não |
@@ -327,7 +327,7 @@ Sem credenciais, tudo funciona em modo de teste: e-mails vão para `MAIL_OUTBOX_
    Depois da aprovação do modelo, preencher `WHATSAPP_DRIVER=cloud` e `WHATSAPP_*`. Com o recurso de coexistência da Meta, o número do clube continua respondendo conversas pelo aplicativo WhatsApp Business; sem ele, as respostas das pessoas chegam só pela API (`PEN-064`).
 3. Conferir em Painel → Avisos a situação dos canais e as falhas dos últimos dias.
 
-## Google Drive do clube (DT-110)
+## Google Drive do clube (DT-118)
 
 Sem credenciais, o Drive funciona em modo de teste fora de produção: a conexão é simulada e os arquivos vão para `DRIVE_OUTBOX_DIR`. Em produção começa desligado (`off`), e o botão "Salvar no Drive" não aparece. Para ligar:
 
@@ -337,9 +337,9 @@ Sem credenciais, o Drive funciona em modo de teste fora de produção: a conexã
 4. Preencher `DRIVE_DRIVER=google`, `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (cofre de segredos) e reiniciar a API.
 5. Entrar no painel como administrador, abrir **Configurações → Google Drive → Conectar conta Google** e autorizar com a conta do clube. A pasta "Fênix Vôlei - documentos do sistema" aparece no Drive no primeiro envio.
 
-Se a senha da conta Google mudar ou o acesso for retirado em [myaccount.google.com/permissions](https://myaccount.google.com/permissions), a tela do Drive pede para conectar de novo; os arquivos já salvos continuam no Drive (`PEN-078`).
+Se a senha da conta Google mudar ou o acesso for retirado em [myaccount.google.com/permissions](https://myaccount.google.com/permissions), a tela do Drive pede para conectar de novo; os arquivos já salvos continuam no Drive (`PEN-081`).
 
-## Transmissão ao vivo (DT-109)
+## Transmissão ao vivo (DT-117)
 
 Não há configuração no servidor: o vídeo fica no YouTube do clube. O canal precisa estar liberado para transmissões ao vivo (YouTube Studio → Transmitir ao vivo; a primeira liberação pode levar até 24 horas, e transmitir pelo celular pode exigir um número mínimo de inscritos, conforme as regras do YouTube). A CSP do site já libera o player `www.youtube-nocookie.com` e as miniaturas de `i.ytimg.com`.
 

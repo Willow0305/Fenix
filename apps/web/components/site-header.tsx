@@ -39,7 +39,7 @@ export function SiteHeader({
   readonly teamName: string;
   readonly logoUrl?: string | undefined;
   readonly logoAlt?: string | undefined;
-  /** Há transmissão no ar (DT-109): mostra "Ao vivo" no menu. */
+  /** Há transmissão no ar (DT-117): mostra "Ao vivo" no menu. */
   readonly liveNow?: boolean;
 }) {
   const { status, profile, can } = useAuth();

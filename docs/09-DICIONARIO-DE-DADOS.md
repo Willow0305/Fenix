@@ -823,7 +823,7 @@ Enums de estados descrevem o vocabulário inicial; transições e responsáveis 
 
 ### `LiveStream` — grupo M
 
-- Finalidade: transmissão ao vivo de jogo pelo YouTube do clube (`DT-109`).
+- Finalidade: transmissão ao vivo de jogo pelo YouTube do clube (`DT-117`).
 - Campos O: `title`, `youtubeVideoId` (11 caracteres), `status` (`SCHEDULED`, `LIVE`, `ENDED`).
 - Campos P: `eventId`, `scheduledFor`, `startedAt`, `endedAt`, `announcedAt` (aviso de início enviado), `createdById`, `deletedAt`.
 - FKs: `eventId -> Event` (`SET NULL`); `createdById -> User` (`SET NULL`).
@@ -832,7 +832,7 @@ Enums de estados descrevem o vocabulário inicial; transições e responsáveis 
 
 ### `GoogleDriveConnection` — grupo A
 
-- Finalidade: conta Google do clube conectada para o Drive (`DT-110`).
+- Finalidade: conta Google do clube conectada para o Drive (`DT-118`).
 - Campos O: `accountEmail`, `status` (`ACTIVE`, `NEEDS_RECONNECT`, `DISCONNECTED`), `folderIds` (pastas criadas), `connectedAt`.
 - Campos P: `refreshTokenEncrypted` (AES-256-GCM), `connectedById`, `disconnectedById`, `disconnectedAt`.
 - FKs: `connectedById`, `disconnectedById -> User` (`SET NULL`).
@@ -841,16 +841,16 @@ Enums de estados descrevem o vocabulário inicial; transições e responsáveis 
 
 ### `GoogleDriveUpload` — grupo H
 
-- Finalidade: registro de cada documento salvo no Drive, sem o conteúdo (`DT-110`).
+- Finalidade: registro de cada documento salvo no Drive, sem o conteúdo (`DT-118`).
 - Campos O: `connectionId`, `kind` (`ACCOUNTABILITY_REPORT`, `REPORT_CSV`, `FINANCIAL_ATTACHMENT`, `ATHLETE_DOCUMENT`, `PAYMENT_RECEIPT`, `PARTNER_DOCUMENT`), `sourceRef`, `fileName`, `mimeType`, `sizeBytes`, `checksumSha256`, `driveFileId`.
-- Campos P: `webViewLink`, `uploadedById`, `subjectKind` (`ATHLETE`, `USER`, `PARTNER`) e `subjectId` (de quem são os dados, `DT-112`), `removedAt`, `removedById`, `removalReason`, `removalMethod` (`API`, `MANUAL`).
+- Campos P: `webViewLink`, `uploadedById`, `subjectKind` (`ATHLETE`, `USER`, `PARTNER`) e `subjectId` (de quem são os dados, `DT-120`), `removedAt`, `removedById`, `removalReason`, `removalMethod` (`API`, `MANUAL`).
 - FKs: `connectionId -> GoogleDriveConnection` (`RESTRICT`); `uploadedById`, `removedById -> User` (`SET NULL`).
 - Índices/restrições: IX `(connectionId, checksumSha256)`, `(kind, sourceRef)`, `(subjectKind, subjectId)`, `createdAt`; `CHECK sizeBytes > 0`; `CHECK` da remoção (data, motivo e forma juntos) e do titular; gatilhos recusam apagar e reescrever (só a remoção é preenchida, uma vez).
-- Exclusão/auditoria: histórico permanente; auditoria `drive.saved` e `drive.removed`. A cópia no Drive não é alcançada por exclusão ou anonimização no sistema: é apagada pela ação "Apagar do Drive" (`DT-112`).
+- Exclusão/auditoria: histórico permanente; auditoria `drive.saved` e `drive.removed`. A cópia no Drive não é alcançada por exclusão ou anonimização no sistema: é apagada pela ação "Apagar do Drive" (`DT-120`).
 
 ### `ImageAuthorization` — grupo P
 
-- Finalidade: autorização de uso de imagem e voz de um atleta (`DT-111`).
+- Finalidade: autorização de uso de imagem e voz de um atleta (`DT-119`).
 - Campos O: `athleteId`, `termVersionId` (versão do termo `IMAGE_AUTHORIZATION`), `signer` (`ATHLETE`, `GUARDIAN`), `method` (`SIGNED_PAPER`, `ONLINE`), `signerName`, `signedOn` (DATE), `allowsSiteAndSocial`, `allowsLiveStreams`, `allowsNameWithImage`.
 - Campos P: `documentId` (termo assinado, documento do atleta `IMAGE_AUTHORIZATION`), `recordedById`, `revokedAt`, `revokedById`, `revokeReason`.
 - FKs: `athleteId -> Athlete`, `termVersionId -> LegalDocumentVersion`, `documentId -> AthleteDocument` (`RESTRICT`); `recordedById`, `revokedById -> User` (`SET NULL`).

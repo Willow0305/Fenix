@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import { createTestContext, PNG_1X1, type TestContext, tokenFor } from './helpers';
 
-/** Termo de autorização de uso de imagem e voz (DT-111). */
-describe('Autorização de uso de imagem (DT-111)', () => {
+/** Termo de autorização de uso de imagem e voz (DT-119). */
+describe('Autorização de uso de imagem (DT-119)', () => {
   let ctx: TestContext;
   let admin: { token: string; id: string };
   let board: { token: string; id: string };

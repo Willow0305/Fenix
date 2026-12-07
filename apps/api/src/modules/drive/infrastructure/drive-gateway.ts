@@ -10,7 +10,7 @@ import {
 import { DRIVE_SCOPE, safeDriveFileName } from '../domain/drive-rules';
 
 /**
- * Falha ao falar com o Google, sem dados pessoais nem a resposta do Google (DT-110):
+ * Falha ao falar com o Google, sem dados pessoais nem a resposta do Google (DT-118):
  * - `REVOKED`: o acesso foi retirado ou expirou; só conectando de novo;
  * - `NOT_FOUND`: a pasta ou o arquivo não existe mais (apagado no Drive);
  * - `REJECTED`: o Google recusou o pedido (código vencido, arquivo inválido, cota);
@@ -49,7 +49,7 @@ export interface DriveUploaded {
   readonly webViewLink: string | null;
 }
 
-/** Porta para o Google Drive (DT-110). */
+/** Porta para o Google Drive (DT-118). */
 export abstract class DriveGateway {
   /** `off`, `outbox` ou `google`. */
   abstract readonly mode: 'off' | 'outbox' | 'google';
@@ -66,7 +66,7 @@ export abstract class DriveGateway {
   abstract upload(accessToken: string, input: DriveUploadInput): Promise<DriveUploaded>;
   /**
    * Apaga de vez um arquivo que o sistema enviou (sem passar pela lixeira), para atender
-   * pedido de titular (DT-112). Arquivo que já não existe conta como apagado.
+   * pedido de titular (DT-120). Arquivo que já não existe conta como apagado.
    */
   abstract deleteFile(accessToken: string, fileId: string): Promise<void>;
   /** Retira o acesso do sistema na conta Google; falha não impede desconectar. */

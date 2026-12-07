@@ -3292,7 +3292,7 @@ model AccountabilityReport {
 enum LegalDocumentKind {
   TERMS_OF_USE
   PRIVACY_POLICY
-  /// Termo de autorização de uso de imagem e voz (DT-111); fora do aceite do cadastro.
+  /// Termo de autorização de uso de imagem e voz (DT-119); fora do aceite do cadastro.
   IMAGE_AUTHORIZATION
 }
 
@@ -3361,7 +3361,7 @@ model GuestOrderMessage {
   @@map("guest_order_messages")
 }
 
-/// Transmissão ao vivo de jogos (DT-109). O clube transmite pelo YouTube e o site mostra o
+/// Transmissão ao vivo de jogos (DT-117). O clube transmite pelo YouTube e o site mostra o
 /// vídeo; não há servidor de vídeo próprio. Uma transmissão no ar por vez.
 enum LiveStreamStatus {
   SCHEDULED
@@ -3395,7 +3395,7 @@ model LiveStream {
   @@map("live_streams")
 }
 
-/// Conta Google do clube conectada para guardar documentos no Drive (DT-110). Só uma conexão
+/// Conta Google do clube conectada para guardar documentos no Drive (DT-118). Só uma conexão
 /// em uso por vez; o acesso é limitado aos arquivos e pastas que o próprio sistema cria.
 enum GoogleDriveConnectionStatus {
   ACTIVE
@@ -3428,14 +3428,14 @@ model GoogleDriveConnection {
   @@map("google_drive_connections")
 }
 
-/// Documentos que o sistema gera e que podem ir para o Drive (DT-110).
+/// Documentos que o sistema gera e que podem ir para o Drive (DT-118).
 enum GoogleDriveDocumentKind {
   ACCOUNTABILITY_REPORT
   REPORT_CSV
   FINANCIAL_ATTACHMENT
-  /// Declaração do responsável e autorização de imagem assinada (DT-112).
+  /// Declaração do responsável e autorização de imagem assinada (DT-120).
   ATHLETE_DOCUMENT
-  /// Comprovantes enviados para mensalidades e pedidos da loja (DT-112).
+  /// Comprovantes enviados para mensalidades e pedidos da loja (DT-120).
   PAYMENT_RECEIPT
   PARTNER_DOCUMENT
 }
@@ -3455,7 +3455,7 @@ model GoogleDriveUpload {
   webViewLink    String?                 @map("web_view_link") @db.VarChar(500)
   uploadedById   String?                 @map("uploaded_by_id") @db.Uuid
   /// De quem são os dados pessoais do arquivo (`ATHLETE`, `USER`, `PARTNER`), para atender
-  /// pedido de titular (DT-112). Nulo em documentos sem titular definido.
+  /// pedido de titular (DT-120). Nulo em documentos sem titular definido.
   subjectKind    String?                 @map("subject_kind") @db.VarChar(20)
   subjectId      String?                 @map("subject_id") @db.Uuid
   createdAt      DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -3477,7 +3477,7 @@ model GoogleDriveUpload {
   @@map("google_drive_uploads")
 }
 
-/// Quem assinou a autorização de uso de imagem (DT-111).
+/// Quem assinou a autorização de uso de imagem (DT-119).
 enum ImageAuthorizationSigner {
   /// O próprio atleta, maior de 18 anos.
   ATHLETE
@@ -3492,7 +3492,7 @@ enum ImageAuthorizationMethod {
   ONLINE
 }
 
-/// Autorização de uso de imagem e voz de um atleta (DT-111): versão do termo, usos
+/// Autorização de uso de imagem e voz de um atleta (DT-119): versão do termo, usos
 /// autorizados, quem assinou e a cópia assinada. Não é apagada nem reescrita; retirar ou
 /// substituir só preenche a revogação.
 model ImageAuthorization {

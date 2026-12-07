@@ -370,7 +370,7 @@ export default function CashPage() {
                             >
                               Comprovante
                             </button>
-                            {/* Na pasta "Comprovantes do Caixa" do Drive do clube (DT-110). */}
+                            {/* Na pasta "Comprovantes do Caixa" do Drive do clube (DT-118). */}
                             {can('files.read.restricted') ? (
                               <SaveToDrive
                                 path={`/finance/transactions/${t.id}/attachments/${a.id}/drive`}

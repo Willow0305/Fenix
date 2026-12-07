@@ -80,7 +80,7 @@ class RemoveUploadDto {
   manual?: boolean;
 }
 
-/** Conta Google do clube para guardar documentos no Drive (DT-110). */
+/** Conta Google do clube para guardar documentos no Drive (DT-118). */
 @ApiTags('Google Drive')
 @ApiBearerAuth()
 @Controller('google-drive')
@@ -100,7 +100,7 @@ export class DriveController {
     return this.drive.uploads(query);
   }
 
-  /** Apaga a cópia no Drive, com motivo (pedido de titular, arquivo errado; DT-112). */
+  /** Apaga a cópia no Drive, com motivo (pedido de titular, arquivo errado; DT-120). */
   @Post('uploads/:id/removal')
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.driveSave, PERMISSIONS.filesReadRestricted)

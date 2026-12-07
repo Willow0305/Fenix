@@ -1,6 +1,6 @@
 import type { TransitionTable } from '../../../common/domain/state-machine';
 
-/** Situações da transmissão (DT-109). */
+/** Situações da transmissão (DT-117). */
 export type LiveStatus = 'SCHEDULED' | 'LIVE' | 'ENDED';
 
 export const LIVE_STATUS_LABELS: Record<LiveStatus, string> = {

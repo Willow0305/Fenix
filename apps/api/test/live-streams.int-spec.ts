@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import { createTestContext, type TestContext, tokenFor } from './helpers';
 
-/** Transmissão ao vivo de jogos pelo YouTube (DT-109). */
-describe('Ao vivo (DT-109)', () => {
+/** Transmissão ao vivo de jogos pelo YouTube (DT-117). */
+describe('Ao vivo (DT-117)', () => {
   let ctx: TestContext;
   let board: { token: string; id: string };
   let fan: { token: string; id: string };

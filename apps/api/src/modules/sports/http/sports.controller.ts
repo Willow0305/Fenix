@@ -411,7 +411,7 @@ export class AthletesController {
     sendFile(res, await this.athletes.guardianDeclarationFile(actor, id, meta));
   }
 
-  /** "Salvar no Drive" (DT-112): a declaração do responsável, em "Documentos de atletas". */
+  /** "Salvar no Drive" (DT-120): a declaração do responsável, em "Documentos de atletas". */
   @Post(':id/guardian-declaration/drive')
   @HttpCode(200)
   @RequirePermissions(

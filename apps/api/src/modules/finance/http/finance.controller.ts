@@ -405,7 +405,7 @@ export class FinanceController {
     sendFile(res, await this.ledger.attachmentFile(id, attachmentId, actor));
   }
 
-  /** "Salvar no Drive" (DT-110): o comprovante, na pasta "Comprovantes do Caixa". */
+  /** "Salvar no Drive" (DT-118): o comprovante, na pasta "Comprovantes do Caixa". */
   @Post('transactions/:id/attachments/:attachmentId/drive')
   @HttpCode(200)
   @RequirePermissions(
@@ -819,7 +819,7 @@ export class FeesController {
     sendFile(res, await this.fees.paymentAttachment(actor, paymentId, attachmentId));
   }
 
-  /** "Salvar no Drive" (DT-112): comprovante de mensalidade, em "Comprovantes de pagamento". */
+  /** "Salvar no Drive" (DT-120): comprovante de mensalidade, em "Comprovantes de pagamento". */
   @Post('payments/:paymentId/attachments/:attachmentId/drive')
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.feesRead, PERMISSIONS.filesReadRestricted, PERMISSIONS.driveSave)

@@ -1467,7 +1467,7 @@ export class FeesService {
     return this.media.read(attachment.mediaFileId, principal, true);
   }
 
-  /** Atleta da mensalidade paga com o comprovante (titular dos dados no Drive, DT-112). */
+  /** Atleta da mensalidade paga com o comprovante (titular dos dados no Drive, DT-120). */
   async paymentAthlete(paymentId: string): Promise<string | null> {
     const allocation = await this.prisma.monthlyFeePayment.findFirst({
       where: { paymentId },

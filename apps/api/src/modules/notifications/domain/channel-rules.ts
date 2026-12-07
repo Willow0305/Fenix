@@ -47,7 +47,7 @@ const PREFIX_CATEGORY: readonly (readonly [string, NotificationCategory])[] = [
   ['announcement', 'ANNOUNCEMENTS'],
   ['content.news', 'NEWS'],
   ['content.event', 'EVENTS'],
-  // Transmissão que entrou no ar (DT-109).
+  // Transmissão que entrou no ar (DT-117).
   ['content.live', 'EVENTS'],
   ['content.forum_topic', 'FORUM_TOPICS'],
   ['forum.', 'COMMUNITY'],

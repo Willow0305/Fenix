@@ -17,7 +17,7 @@ const none: ImageUses = {
   allowsNameWithImage: false
 };
 
-describe('autorização de uso de imagem (DT-111)', () => {
+describe('autorização de uso de imagem (DT-119)', () => {
   it('exige ao menos um uso marcado', () => {
     expect(grantProblem({ age: 30, signer: 'ATHLETE', uses: none })).toBe('NO_USE');
     expect(

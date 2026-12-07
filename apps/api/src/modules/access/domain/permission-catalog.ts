@@ -179,7 +179,7 @@ const GOVERNANCE_ONLY: ReadonlySet<PermissionCode> = new Set<PermissionCode>([
   'sessions.revoke',
   'settings.public.manage',
   'settings.financial.manage',
-  // Escolhe para qual conta Google os documentos do clube vão (DT-110).
+  // Escolhe para qual conta Google os documentos do clube vão (DT-118).
   'drive.connect',
   'audit.read',
   'privacy.requests.manage'

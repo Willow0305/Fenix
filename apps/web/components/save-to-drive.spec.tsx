@@ -18,7 +18,7 @@ jest.mock('../lib/api-client', () => ({
   api: (...args: unknown[]) => api(...args)
 }));
 
-describe('Salvar no Drive (DT-110)', () => {
+describe('Salvar no Drive (DT-118)', () => {
   beforeEach(() => {
     permissions = ['drive.save'];
     mode = 'google';

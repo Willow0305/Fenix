@@ -32,7 +32,7 @@ export function publicTopicsOf(path: string): PublicTopic[] {
     topics.push('tryouts');
   }
 
-  // Transmissão que entra no ar, sai do ar ou muda (DT-109).
+  // Transmissão que entra no ar, sai do ar ou muda (DT-117).
   if (/^\/api\/v1\/live-streams(\/|$)/.test(path)) {
     topics.push('live');
   }

@@ -16,7 +16,7 @@ const MERCADO_PAGO = [
 ].join(' ');
 
 /**
- * Transmissão ao vivo (DT-109): só o player do YouTube sem cookies (`youtube-nocookie`) em
+ * Transmissão ao vivo (DT-117): só o player do YouTube sem cookies (`youtube-nocookie`) em
  * iframe e as miniaturas das gravações. Nenhum script do YouTube roda na nossa página.
  */
 const YOUTUBE_PLAYER = 'https://www.youtube-nocookie.com';

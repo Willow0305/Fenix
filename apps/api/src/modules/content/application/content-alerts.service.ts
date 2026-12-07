@@ -137,7 +137,7 @@ export class ContentAlertsService implements OnModuleInit {
   }
 
   /**
-   * Transmissão que entrou no ar (DT-109): vai para quem ligou avisos de "Eventos e jogos".
+   * Transmissão que entrou no ar (DT-117): vai para quem ligou avisos de "Eventos e jogos".
    * Uma vez só por transmissão (`announcedAt`).
    */
   async liveStream(id: string): Promise<number> {

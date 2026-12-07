@@ -28,27 +28,27 @@ O contrato completo e executável fica no OpenAPI (`/docs` fora de produção). 
 | `POST` | `/api/v1/accountability-reports/preview` | `accountability.issue`; prévia do período (até 2 anos) com saídas que podem mostrar descrição e pessoas da diretoria (DT-103) | 9 |
 | `POST` | `/api/v1/accountability-reports` | `accountability.issue`, `Idempotency-Key`; emite congelado (número, versão, SHA-256); `replacesId` + `replacementReason` corrigem (DT-103) | 9 |
 | `GET` | `/api/v1/accountability-reports[/:id]` · `/:id/pdf` · `/verify/:code` | `accountability.read`; lista, detalhe, PDF (auditado) e conferência pelo código (DT-103) | 9 |
-| `POST` | `/api/v1/accountability-reports/:id/drive` | `accountability.read` + `drive.save`; o mesmo PDF na pasta "Prestação de contas" do Drive; não conta como download (DT-110) | 9 |
-| `POST` | `/api/v1/reports/:key/drive?from&to&groupBy` | `reports.read` + `reports.export` + `drive.save`; o mesmo CSV na pasta "Relatórios"; auditado como exportação com destino Drive (DT-110) | 9 |
-| `POST` | `/api/v1/finance/transactions/:id/attachments/:aid/drive` | `finance.read` + `files.read.restricted` + `drive.save`; comprovante na pasta "Comprovantes do Caixa"; mesmo arquivo não sobe duas vezes (DT-110) | 9 |
-| `GET` | `/api/v1/google-drive` · `google-drive/uploads?kind&subjectId&q` | `drive.save` (lista: também `files.read.restricted`); modo (`off`, `outbox`, `google`), conta conectada e documentos salvos, filtrados por tipo, pessoa e nome (DT-110, DT-112) | 9 |
-| `POST` | `/api/v1/google-drive/uploads/:id/removal` | `drive.save` + `files.read.restricted`; apaga a cópia no Drive com motivo (`manual: true` quando a pessoa já apagou direto no Drive); o registro continua (DT-112) | 9 |
-| `POST` | `/api/v1/athletes/:id/guardian-declaration/drive` | `athletes.read` + `files.read.restricted` + `drive.save`; declaração do responsável em "Documentos de atletas" (DT-112) | 9 |
-| `POST` | `/api/v1/payments/:pid/attachments/:aid/drive` | `fees.read` + `files.read.restricted` + `drive.save`; comprovante de mensalidade em "Comprovantes de pagamento" (DT-112) | 9 |
-| `POST` | `/api/v1/store/orders/:id/payments/:pid/attachments/:aid/drive` | `orders.read` + `files.read.restricted` + `drive.save`; comprovante do pedido em "Comprovantes de pagamento" (DT-112) | 9 |
-| `POST` | `/api/v1/partners/:id/documents/:did/drive` | `partner.documents.read` + `drive.save`; documento em "Documentos de parceiros" (DT-112) | 9 |
-| `GET` | `/api/v1/public/image-authorization-term` | público; termo de uso de imagem em vigor (na primeira vez, publica o texto-modelo como versão 1) (DT-111) | 9 |
-| `PUT` | `/api/v1/image-authorization-term` | `settings.public.manage`; publica nova versão do termo (texto igual não cria versão) (DT-111) | 9 |
-| `GET` · `POST` | `/api/v1/athletes/:id/image-authorizations` | `athletes.read`; `POST` (multipart, com o termo assinado em `file`) exige `athletes.update` + `files.upload`; menor só com responsável, versão em vigor e pelo menos um uso (DT-111) | 9 |
-| `POST` | `/api/v1/athletes/:id/image-authorizations/revocation` | `athletes.update`; retira a autorização em vigor com motivo (DT-111) | 9 |
-| `GET` · `POST` | `/api/v1/athletes/:id/image-authorizations/:aid/file` · `/:aid/drive` | `athletes.read` + `files.read.restricted` (leitura auditada); `drive` exige `drive.save` (DT-111, DT-112) | 9 |
-| `GET` | `/api/v1/image-authorizations/missing?use` | `athletes.read`; atletas ativos sem autorização para o uso (padrão: transmissões) (DT-111) | 9 |
-| `GET` · `POST` | `/api/v1/me/image-authorization` · `/revocation` | atleta logado; ver, autorizar (só maior de idade, versão em vigor) e retirar (DT-111) | 9 |
-| `POST` | `/api/v1/google-drive/authorization` | `drive.connect`; endereço da tela do Google com "state" assinado (10 min) e PKCE (DT-110) | 9 |
-| `POST` · `DELETE` | `/api/v1/google-drive/connection` | `drive.connect`; troca `code` + `state` pelo acesso (token cifrado) ou desconecta, revogando no Google (DT-110) | 9 |
-| `GET` | `/api/v1/public/live-streams` | público; transmissão no ar, próximas e 12 gravações (DT-109) | 9 |
-| `GET` · `POST` | `/api/v1/live-streams` · `PUT` `/:id` | `live.manage`; lista e cadastro com link do YouTube, evento e horário opcionais (DT-109) | 9 |
-| `POST` · `DELETE` | `/api/v1/live-streams/:id/start` · `/:id/end` · `/:id` | `live.manage`; no ar (uma por vez, avisa "Eventos e jogos"), encerrar e excluir com motivo (DT-109) | 9 |
+| `POST` | `/api/v1/accountability-reports/:id/drive` | `accountability.read` + `drive.save`; o mesmo PDF na pasta "Prestação de contas" do Drive; não conta como download (DT-118) | 9 |
+| `POST` | `/api/v1/reports/:key/drive?from&to&groupBy` | `reports.read` + `reports.export` + `drive.save`; o mesmo CSV na pasta "Relatórios"; auditado como exportação com destino Drive (DT-118) | 9 |
+| `POST` | `/api/v1/finance/transactions/:id/attachments/:aid/drive` | `finance.read` + `files.read.restricted` + `drive.save`; comprovante na pasta "Comprovantes do Caixa"; mesmo arquivo não sobe duas vezes (DT-118) | 9 |
+| `GET` | `/api/v1/google-drive` · `google-drive/uploads?kind&subjectId&q` | `drive.save` (lista: também `files.read.restricted`); modo (`off`, `outbox`, `google`), conta conectada e documentos salvos, filtrados por tipo, pessoa e nome (DT-118, DT-120) | 9 |
+| `POST` | `/api/v1/google-drive/uploads/:id/removal` | `drive.save` + `files.read.restricted`; apaga a cópia no Drive com motivo (`manual: true` quando a pessoa já apagou direto no Drive); o registro continua (DT-120) | 9 |
+| `POST` | `/api/v1/athletes/:id/guardian-declaration/drive` | `athletes.read` + `files.read.restricted` + `drive.save`; declaração do responsável em "Documentos de atletas" (DT-120) | 9 |
+| `POST` | `/api/v1/payments/:pid/attachments/:aid/drive` | `fees.read` + `files.read.restricted` + `drive.save`; comprovante de mensalidade em "Comprovantes de pagamento" (DT-120) | 9 |
+| `POST` | `/api/v1/store/orders/:id/payments/:pid/attachments/:aid/drive` | `orders.read` + `files.read.restricted` + `drive.save`; comprovante do pedido em "Comprovantes de pagamento" (DT-120) | 9 |
+| `POST` | `/api/v1/partners/:id/documents/:did/drive` | `partner.documents.read` + `drive.save`; documento em "Documentos de parceiros" (DT-120) | 9 |
+| `GET` | `/api/v1/public/image-authorization-term` | público; termo de uso de imagem em vigor (na primeira vez, publica o texto-modelo como versão 1) (DT-119) | 9 |
+| `PUT` | `/api/v1/image-authorization-term` | `settings.public.manage`; publica nova versão do termo (texto igual não cria versão) (DT-119) | 9 |
+| `GET` · `POST` | `/api/v1/athletes/:id/image-authorizations` | `athletes.read`; `POST` (multipart, com o termo assinado em `file`) exige `athletes.update` + `files.upload`; menor só com responsável, versão em vigor e pelo menos um uso (DT-119) | 9 |
+| `POST` | `/api/v1/athletes/:id/image-authorizations/revocation` | `athletes.update`; retira a autorização em vigor com motivo (DT-119) | 9 |
+| `GET` · `POST` | `/api/v1/athletes/:id/image-authorizations/:aid/file` · `/:aid/drive` | `athletes.read` + `files.read.restricted` (leitura auditada); `drive` exige `drive.save` (DT-119, DT-120) | 9 |
+| `GET` | `/api/v1/image-authorizations/missing?use` | `athletes.read`; atletas ativos sem autorização para o uso (padrão: transmissões) (DT-119) | 9 |
+| `GET` · `POST` | `/api/v1/me/image-authorization` · `/revocation` | atleta logado; ver, autorizar (só maior de idade, versão em vigor) e retirar (DT-119) | 9 |
+| `POST` | `/api/v1/google-drive/authorization` | `drive.connect`; endereço da tela do Google com "state" assinado (10 min) e PKCE (DT-118) | 9 |
+| `POST` · `DELETE` | `/api/v1/google-drive/connection` | `drive.connect`; troca `code` + `state` pelo acesso (token cifrado) ou desconecta, revogando no Google (DT-118) | 9 |
+| `GET` | `/api/v1/public/live-streams` | público; transmissão no ar, próximas e 12 gravações (DT-117) | 9 |
+| `GET` · `POST` | `/api/v1/live-streams` · `PUT` `/:id` | `live.manage`; lista e cadastro com link do YouTube, evento e horário opcionais (DT-117) | 9 |
+| `POST` · `DELETE` | `/api/v1/live-streams/:id/start` · `/:id/end` · `/:id` | `live.manage`; no ar (uma por vez, avisa "Eventos e jogos"), encerrar e excluir com motivo (DT-117) | 9 |
 | `PUT` | `/api/v1/users/:id/board-position` | `roles.assign`; cargo na diretoria (até 80), só com o papel Diretoria (422 `NOT_BOARD`), motivo obrigatório (DT-102) | 9 |
 | `GET`/`PUT` | `/api/v1/cards/fee-rule` | `cards.read` / `cards.manage`; dias de tolerância (0 a 90) da suspensão da carteirinha de atleta por mensalidade atrasada, auditado (DT-101) | 9 |
 | `GET` | `/api/v1/public/tryouts?scope=open` | público; só seletivas aceitando inscrição agora, a que fecha primeiro na frente (DT-099) | 9 |
@@ -70,7 +70,7 @@ O contrato completo e executável fica no OpenAPI (`/docs` fora de produção). 
 | `GET`/`DELETE` | `/api/v1/auth/trusted-devices[/:id]`; `POST /auth/mfa/verify` aceita `rememberDevice` | autenticado (`DT-050`) | 7 |
 | `PUT` / `PATCH` | `/api/v1/store/products/:id/images/order` · `images/:imageId` | `products.manage` (`DT-051`) | 4 |
 | `POST` | `/api/v1/cart/items/change` | público, rate limiting (`DT-051`) | 4 |
-| `GET` | `/api/v1/public/live?topics=store,tryouts,live` (Server-Sent Events) | público, até 6 por IP (`DT-051`; `live`, `DT-109`) | 4 |
+| `GET` | `/api/v1/public/live?topics=store,tryouts,live` (Server-Sent Events) | público, até 6 por IP (`DT-051`; `live`, `DT-117`) | 4 |
 | `GET` | `/api/v1/search?q=` | `dashboard.read`; grupos por permissão (`DT-057`) | 9 |
 | `GET` | `/api/v1/finance/trend?months=` | `finance.read`; mensalidades com `fees.read` (`DT-058`) | 9 |
 | `GET` | `/api/v1/dashboard/summary` | `dashboard.read` | 2 |

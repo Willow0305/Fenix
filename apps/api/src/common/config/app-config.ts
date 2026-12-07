@@ -8,7 +8,7 @@ export type MailDriver = 'outbox' | 'smtp';
 /** `off` desliga o canal; `outbox` grava em arquivo (teste); `cloud` envia pela Meta (DT-048). */
 export type WhatsAppDriver = 'off' | 'outbox' | 'cloud';
 /**
- * Google Drive do clube (DT-110): `off` desliga; `outbox` simula a conexão e grava os arquivos
+ * Google Drive do clube (DT-118): `off` desliga; `outbox` simula a conexão e grava os arquivos
  * numa pasta local (teste); `google` usa a conta Google autorizada pela administração.
  */
 export type DriveDriver = 'off' | 'outbox' | 'google';
@@ -294,7 +294,7 @@ function loadCard(env: NodeJS.ProcessEnv, isProduction: boolean): CardConfig {
   };
 }
 
-/** Endereço de retorno do Google: página do painel no próprio site (DT-110). */
+/** Endereço de retorno do Google: página do painel no próprio site (DT-118). */
 export function driveRedirectUri(webOrigin: string): string {
   return `${webOrigin.replace(/\/$/, '')}/admin/configuracoes/google-drive`;
 }

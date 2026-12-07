@@ -31,7 +31,7 @@ import {
 } from './ui';
 
 /**
- * Autorização de uso de imagem e voz na ficha do atleta (DT-111): o que está autorizado,
+ * Autorização de uso de imagem e voz na ficha do atleta (DT-119): o que está autorizado,
  * o termo assinado e o histórico. A diretoria imprime o termo, registra a via assinada
  * e registra a retirada quando o atleta ou o responsável pede.
  */

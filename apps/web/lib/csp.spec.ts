@@ -19,7 +19,7 @@ describe('contentSecurityPolicy', () => {
     expect(policy).not.toContain('frame-src *');
   });
 
-  it('libera só o player sem cookies do YouTube e as miniaturas (DT-109)', () => {
+  it('libera só o player sem cookies do YouTube e as miniaturas (DT-117)', () => {
     const policy = contentSecurityPolicy('abc123', true);
     const frames = /frame-src ([^;]*)/.exec(policy)?.[1] ?? '';
 

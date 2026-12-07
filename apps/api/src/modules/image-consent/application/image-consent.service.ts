@@ -129,7 +129,7 @@ function useFilter(use: ImageUse): Prisma.ImageAuthorizationWhereInput {
 }
 
 /**
- * Autorização de uso de imagem e voz de atletas (DT-111). O termo tem versões imutáveis;
+ * Autorização de uso de imagem e voz de atletas (DT-119). O termo tem versões imutáveis;
  * a diretoria registra o termo assinado (com a cópia) e o atleta maior de idade pode
  * autorizar ou retirar na própria conta. Nada é apagado: retirar só preenche a revogação.
  */

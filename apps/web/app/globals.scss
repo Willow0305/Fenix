@@ -3148,7 +3148,7 @@ details.collapsible {
   }
 }
 
-// Texto jurídico formatado (DT-113): títulos numerados, listas e parágrafos dos termos.
+// Texto jurídico formatado (DT-121): títulos numerados, listas e parágrafos dos termos.
 .legal-text {
   max-width: 72ch;
   overflow-wrap: anywhere;
@@ -3200,7 +3200,7 @@ details.collapsible {
   }
 }
 
-// Folha para imprimir e assinar (DT-113): A4 na tela e no papel.
+// Folha para imprimir e assinar (DT-121): A4 na tela e no papel.
 .print-page {
   --sheet-ink: var(--color-text);
   --sheet-line: var(--color-border-control);
@@ -4273,7 +4273,7 @@ details.collapsible {
   gap: 0.5rem;
 }
 
-/* Ao vivo (DT-109): player 16:9 e cartões das gravações. */
+/* Ao vivo (DT-117): player 16:9 e cartões das gravações. */
 .video-frame {
   position: relative;
   aspect-ratio: 16 / 9;

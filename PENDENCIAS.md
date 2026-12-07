@@ -55,7 +55,7 @@ Prioridades:
 - **Questão:** faltam nome oficial, CNPJ/representação quando aplicável, endereço, contatos, redes, história aprovada, versão final de termos e política de privacidade, instruções de retirada e dados bancários/PIX autorizados. Há rascunhos em `docs/32-TERMOS-DE-USO.md` e `docs/33-POLITICA-DE-PRIVACIDADE.md`; eles não estão aprovados nem publicados.
 - **Recomendação:** diretoria e assessoria jurídica preencherem e aprovarem os documentos, definirem canais de atendimento e configurarem o texto aprovado nas páginas públicas. Separar claramente dado público de configuração financeira restrita. Registrar a versão efetivamente aceita pelo usuário.
 - **Andamento (01/11/2026):** ainda sem CNPJ (em andamento); responde pelo time a presidente em exercício, como pessoa física, o que pode mudar com a eleição. Recomendação registrada em `docs/35` §3: abrir a loja ao público só depois do CNPJ, porque o Decreto 7.962/2013 exigiria o CPF e o endereço da presidente em destaque; confirmar com o contador as vendas sem CNPJ. E-mails: duas contas gratuitas do time (contato e privacidade/segurança), aguardando os endereços criados.
-- **Andamento (04/12/2026):** propostas 0.2 dos termos e da política, com os campos que faltam marcados `[PREENCHER]`, prontas para o advogado em `docs/juridico/` (`DT-113`). Falta o advogado revisar e a diretoria preencher os dados do clube e publicar.
+- **Andamento (04/12/2026):** propostas 0.2 dos termos e da política, com os campos que faltam marcados `[PREENCHER]`, prontas para o advogado em `docs/juridico/` (`DT-121`). Falta o advogado revisar e a diretoria preencher os dados do clube e publicar.
 
 ## 3. Pessoas, acesso e LGPD
 
@@ -93,7 +93,7 @@ Prioridades:
 - **Bloqueia:** produção com dados pessoais
 - **Questão:** faltam inventário de tratamento, base legal por finalidade, prazos, descarte, anonimização, exportação, correção e canal do titular.
 - **Recomendação:** produzir registro de operações de tratamento e matriz de retenção antes do piloto.
-- **Andamento (04/12/2026):** rascunho do registro das operações de tratamento, com bases legais e prazos propostos para o advogado confirmar, em `docs/juridico/07-registro-das-operacoes-de-tratamento.md` (`DT-113`).
+- **Andamento (04/12/2026):** rascunho do registro das operações de tratamento, com bases legais e prazos propostos para o advogado confirmar, em `docs/juridico/07-registro-das-operacoes-de-tratamento.md` (`DT-121`).
 
 ### PEN-012 — Dados sensíveis e saúde
 
@@ -116,7 +116,7 @@ Prioridades:
 - **Questão:** não existe endereço privado, chave de criptografia, escala de severidade, SLA nem equipe de resposta.
 - **Recomendação:** criar canal `security@` ou equivalente, habilitar MFA, definir triagem, escalonamento e comunicação LGPD.
 - **Andamento (01/11/2026):** o responsável optou por e-mail gratuito, sem domínio próprio por enquanto; recomendada uma conta só do time para privacidade e segurança, com duas etapas e acesso da presidente e de um substituto (`docs/35` §3). Aguarda o endereço criado.
-- **Andamento (04/12/2026):** rascunho do procedimento de incidente, com os prazos da Resolução CD/ANPD nº 15/2024 para o advogado confirmar, em `docs/juridico/08-procedimento-de-incidente-de-seguranca.md` (`DT-113`). Ainda faltam o e-mail, quem coordena e a simulação.
+- **Andamento (04/12/2026):** rascunho do procedimento de incidente, com os prazos da Resolução CD/ANPD nº 15/2024 para o advogado confirmar, em `docs/juridico/08-procedimento-de-incidente-de-seguranca.md` (`DT-121`). Ainda faltam o e-mail, quem coordena e a simulação.
 
 ## 4. Esportivo e inscrições
 
@@ -562,7 +562,7 @@ Prioridades:
 - **Recomendação:** assessoria jurídica validar os cenários de produto personalizado, afiliação, contrato e prazos; preservar e informar os direitos legais sem criar renúncia genérica. Até a aprovação, não tratar a redação atual da interface como interpretação jurídica definitiva. Definir versão/data/hash imutável, guardar qual versão foi aceita e apresentar a versão aplicável antes do aceite.
 - **Impacto:** `docs/32-TERMOS-DE-USO.md`, `docs/33-POLITICA-DE-PRIVACIDADE.md`, `apps/web/components/consumer-rights.tsx`, cadastro, checkout e registro de aceite.
 - **Andamento (01/11/2026):** aceite versionado implementado (`DT-089`): cada texto salvo nas configurações vira versão imutável com conteúdo e SHA-256; o cadastro guarda as versões aceitas e recusa versão desatualizada; termos e política mostram a versão em vigor. Falta definir se uma nova versão exige novo aceite de quem já tem conta. **Arrependimento em personalizados revisto em 01/11/2026 (`DT-095`, substitui `DT-093`):** com a jurisprudência dividida, o responsável decidiu que a diretoria pode recusar a desistência de itens personalizados, com motivo registrado e aviso destacado antes da compra; risco aceito, revisão do advogado recomendada. **Novo aceite em versão nova: decidido "sim" em 01/11/2026 e implementado (`DT-094`).** Resta da PEN-071 só a revisão jurídica dos textos finais dos documentos.
-- **Andamento (04/12/2026):** textos finais propostos em `docs/juridico/` (01, 02 e 06), com as perguntas ao advogado sobre personalizados, garantia, afiliação e estorno (`DT-113`).
+- **Andamento (04/12/2026):** textos finais propostos em `docs/juridico/` (01, 02 e 06), com as perguntas ao advogado sobre personalizados, garantia, afiliação e estorno (`DT-121`).
 
 ### PEN-072 — Fênix animada no Safari e no iPhone
 
@@ -598,46 +598,46 @@ Prioridades:
 - **Recomendação:** a diretoria revisa e salva o texto em Painel → Fórum antes de divulgar o fórum; guardar o histórico enquanto a conta existir, junto com a moderação (`DT-035`), até a definição de retenção da `PEN-073`.
 - **Impacto:** `apps/api/src/modules/content/domain/forum-sanctions.ts`, `docs/13-SEGURANCA-E-LGPD.md`, política de privacidade.
 
-### PEN-076 — Uso de imagem nas transmissões ao vivo
+### PEN-079 — Uso de imagem nas transmissões ao vivo
 
 - **Prioridade:** P1
-- **Bloqueia:** transmitir jogos com atletas menores sem autorização (a funcionalidade está pronta, `DT-109`)
+- **Bloqueia:** transmitir jogos com atletas menores sem autorização (a funcionalidade está pronta, `DT-117`)
 - **Questão:** a transmissão mostra a imagem e a voz de atletas, inclusive crianças e adolescentes, e a gravação fica pública no YouTube. O sistema não coleta autorização de uso de imagem; também não está definido o que fazer com gravações antigas quando um atleta sai do time ou o responsável retira a autorização, nem como a política de privacidade deve citar o YouTube (player e gravações).
 - **Recomendação:** a assessoria jurídica define o termo de autorização de uso de imagem (dos responsáveis, para menores) e se ele entra no cadastro do atleta; até lá, a diretoria só transmite com autorização assinada fora do sistema (o painel lembra disso). Gravações podem ficar como "não listadas" no YouTube quando houver menor. Atualizar a política de privacidade (`docs/33`) com o YouTube como operador do vídeo.
 - **Impacto:** `docs/13` (crianças e adolescentes), `docs/33`, cadastro do atleta, `apps/web/app/admin/ao-vivo`.
 
-### PEN-077 — Cópias de documentos no Google Drive (LGPD)
+### PEN-080 — Cópias de documentos no Google Drive (LGPD)
 
 - **Prioridade:** P1
-- **Bloqueia:** salvar relatórios com dados pessoais e comprovantes no Drive em produção sem orientação jurídica (a funcionalidade está pronta, `DT-110`)
+- **Bloqueia:** salvar relatórios com dados pessoais e comprovantes no Drive em produção sem orientação jurídica (a funcionalidade está pronta, `DT-118`)
 - **Questão:** relatórios e comprovantes podem ter dados pessoais (nomes, valores, CPF em recibos). No Drive, o acesso depende do compartilhamento da pasta, fora das permissões do sistema; o Google armazena fora do Brasil (transferência internacional); apagar, corrigir ou anonimizar algo no sistema não alcança a cópia. Falta definir base legal, prazo de guarda das cópias, quem pode acessar a pasta e como atender pedido de titular sobre elas. Comprovantes anexados a pagamentos de mensalidade (enviados por atletas) ficaram de fora do botão; só os do Caixa entram.
 - **Recomendação:** usar uma conta Google do clube (não pessoal), com verificação em duas etapas, e compartilhar as pastas só com a diretoria; para pedidos de titular, procurar o arquivo pelo nome e data na tela "Documentos salvos" e apagar a cópia no Drive manualmente; revisar o prazo de guarda junto com o da prestação de contas (`PEN-073`); incluir o Google na política de privacidade (`docs/33`) e no inventário de operadores. Avaliar depois se os comprovantes de mensalidade devem entrar.
 - **Impacto:** `docs/13`, `docs/33`, `apps/api/src/modules/drive`, `PEN-073`.
 
-### PEN-078 — Credenciais do Google para o Drive
+### PEN-081 — Credenciais do Google para o Drive
 
 - **Prioridade:** P2
 - **Bloqueia:** envio real ao Google Drive (o sistema funciona em modo de teste fora de produção e desligado em produção)
 - **Questão:** o clube precisa de uma conta Google própria, criar o projeto no Google Cloud com a Drive API, a tela de permissão OAuth (escopo `drive.file`) publicada e o cliente OAuth "Aplicativo da Web" com o endereço de retorno do painel (passo a passo em `docs/15`). Não está definido qual conta Google será a do clube.
 - **Recomendação:** criar uma conta institucional do clube (não a de uma pessoa da diretoria), com verificação em duas etapas e acesso de pelo menos duas pessoas da diretoria, e usá-la tanto no Google Cloud quanto na conexão do Drive. Publicar o app para produção, porque em modo "teste" o acesso expira a cada 7 dias.
-- **Impacto:** `DT-110`, `docs/15`, `.env` de produção (`DRIVE_DRIVER`, `GOOGLE_*`).
+- **Impacto:** `DT-118`, `docs/15`, `.env` de produção (`DRIVE_DRIVER`, `GOOGLE_*`).
 
-### PEN-079 — Revisão jurídica do termo de uso de imagem
+### PEN-082 — Revisão jurídica do termo de uso de imagem
 
 - **Prioridade:** P1
-- **Bloqueia:** usar o termo de autorização de uso de imagem com atletas reais (a funcionalidade está pronta, `DT-111`)
+- **Bloqueia:** usar o termo de autorização de uso de imagem com atletas reais (a funcionalidade está pronta, `DT-119`)
 - **Questão:** o texto-modelo do termo foi escrito pelo sistema com base na Constituição (art. 5º, X e XXVIII, "a"), no Código Civil (art. 20), no ECA (arts. 17 e 18) e na LGPD (arts. 7º, 8º, 14, 18 e 33), mas não foi revisado por advogado. Precisam de confirmação: a identificação do clube como controlador (ainda sem CNPJ, `PEN-006`); o prazo de 30 dias para retirar conteúdos depois da retirada da autorização; se a autorização dada pelo responsável continua depois dos 18 anos; o pedido de CPF de quem assina no papel; a relação com o ECA Digital (Lei 15.211/2025, `PEN-010`). Também falta decidir se a autorização do elenco público (`DT-044`) e a da foto do time (`DT-081`) passam a depender do termo novo.
 - **Recomendação:** levar o texto de Configurações → Termo de uso de imagem ao advogado do clube e publicar a versão revisada (vira a versão 2; quem assinou a 1 continua com a 1 até assinar de novo). Até lá, usar o termo só como rascunho e transmitir apenas com autorização assinada.
 - **Impacto:** `apps/api/src/modules/image-consent/domain/image-consent-rules.ts` (`DEFAULT_IMAGE_TERM`), `docs/13`, `docs/33`, elenco público.
-- **Andamento (04/12/2026):** proposta da versão 2 do termo, com o que mudou e dez perguntas ao advogado, em `docs/juridico/03-termo-de-autorizacao-de-uso-de-imagem-e-voz.md`; o formulário para imprimir ganhou a assinatura do atleta de 16 ou 17 anos junto com o responsável, a confirmar (`DT-113`).
+- **Andamento (04/12/2026):** proposta da versão 2 do termo, com o que mudou e dez perguntas ao advogado, em `docs/juridico/03-termo-de-autorizacao-de-uso-de-imagem-e-voz.md`; o formulário para imprimir ganhou a assinatura do atleta de 16 ou 17 anos junto com o responsável, a confirmar (`DT-121`).
 
-### PEN-080 — Comprovante de pagamento com mais de um titular no Drive
+### PEN-083 — Comprovante de pagamento com mais de um titular no Drive
 
 - **Prioridade:** P3
 - **Bloqueia:** nada; afeta só a busca por pessoa em pedido de titular
 - **Questão:** um pagamento pode quitar mensalidades de mais de um atleta (irmãos). Ao salvar o comprovante no Drive, o sistema liga a cópia a um só atleta; comprovantes do Caixa não têm titular. No pedido de titular do outro atleta, o filtro por pessoa não mostra essa cópia. Encontrado na revisão de código de 2026-12-04.
 - **Recomendação:** ligar a cópia a todos os atletas do pagamento (tabela de titulares por envio) ou, mais simples, marcar a cópia como "vários titulares" para conferência manual. Até lá, procurar também pelo nome do arquivo.
-- **Impacto:** `google_drive_uploads`, `DT-112`, `FeesService.paymentAthlete`.
+- **Impacto:** `google_drive_uploads`, `DT-120`, `FeesService.paymentAthlete`.
 
 ## 11. Critério de resolução
 
@@ -701,5 +701,5 @@ As entradas acima permanecem como histórico da questão original. As decisões 
 | PEN-062 | Decidido em 2026-10-25: foto de perfil para todos os usuários cadastrados (pedido do responsável), privada por padrão; perfil público por escolha da própria pessoa; menor de 18 ou sem nascimento só com autorização do responsável registrada pela diretoria (recomendação, LGPD art. 14). | Responsável do projeto | `DT-044` |
 | PEN-073 | Decidido em 2026-11-09: manter o nome de quem recebeu só nas saídas marcadas, entradas sem nomes, e a diretoria escolhe quem assina, com o cargo. Parcial: estatuto e prazo de guarda seguem com a assessoria jurídica. | Responsável do projeto | `DT-104` |
 | PEN-074 | Decidido em 2026-11-09: sem seletiva aberta, "Quero jogar no Fênix" do Início leva ao convite de Times; carteirinha só volta com a mensalidade quitada e confirmada; seletiva lotada sai do destaque. | Responsável do projeto | `DT-104` |
-| PEN-076 | Decidido em 2026-12-04: o sistema coleta a autorização de uso de imagem e voz por um termo versionado, com os usos marcados um a um; menor só com o responsável (termo impresso e assinado, cópia guardada na ficha); maior de idade também pela própria conta; retirada a qualquer momento; o Ao vivo mostra quem não autorizou transmissões. A política de privacidade cita o YouTube. Parcial: o texto-modelo precisa de revisão jurídica (`PEN-079`). | Responsável do projeto | `DT-111` |
-| PEN-077 | Decidido em 2026-12-04: comprovantes de mensalidade e da loja, declaração do responsável, termo de imagem e documentos de parceiros também podem ser salvos no Drive; cada cópia guarda de quem são os dados; pedido de titular é atendido com "Apagar do Drive", com motivo registrado; conta Google do clube com verificação em duas etapas e pastas só para a diretoria; Google e YouTube entram na política de privacidade como operadores, com transferência internacional. Parcial: prazo de guarda das cópias segue a `PEN-073`. | Responsável do projeto | `DT-112` |
+| PEN-079 | Decidido em 2026-12-04: o sistema coleta a autorização de uso de imagem e voz por um termo versionado, com os usos marcados um a um; menor só com o responsável (termo impresso e assinado, cópia guardada na ficha); maior de idade também pela própria conta; retirada a qualquer momento; o Ao vivo mostra quem não autorizou transmissões. A política de privacidade cita o YouTube. Parcial: o texto-modelo precisa de revisão jurídica (`PEN-082`). | Responsável do projeto | `DT-119` |
+| PEN-080 | Decidido em 2026-12-04: comprovantes de mensalidade e da loja, declaração do responsável, termo de imagem e documentos de parceiros também podem ser salvos no Drive; cada cópia guarda de quem são os dados; pedido de titular é atendido com "Apagar do Drive", com motivo registrado; conta Google do clube com verificação em duas etapas e pastas só para a diretoria; Google e YouTube entram na política de privacidade como operadores, com transferência internacional. Parcial: prazo de guarda das cópias segue a `PEN-073`. | Responsável do projeto | `DT-120` |

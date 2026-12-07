@@ -433,7 +433,7 @@ function DrivePanel() {
   );
 }
 
-/** Google Drive do clube (DT-110): conectar, desconectar e ver o que foi salvo. */
+/** Google Drive do clube (DT-118): conectar, desconectar e ver o que foi salvo. */
 export default function GoogleDrivePage() {
   return (
     <Suspense fallback={<Skeleton lines={4} />}>

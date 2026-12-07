@@ -199,7 +199,7 @@ export class ReportsService {
     };
   }
 
-  /** Auditoria da exportação: baixada no aparelho ou salva no Drive do clube (DT-110). */
+  /** Auditoria da exportação: baixada no aparelho ou salva no Drive do clube (DT-118). */
   async recordExport(
     actor: Principal,
     file: CsvExport,

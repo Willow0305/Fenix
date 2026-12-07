@@ -2195,10 +2195,11 @@ A moderação só ocultava, fechava ou removia conteúdo (`DT-035`). Não havia 
 - testes: regras puras (`forum-sanctions.spec.ts`: prazo, em vigor, a mais longa, sugestões das regras), e-mail obrigatório (`channel-rules.spec.ts`) e integração (`forum-sanctions.int-spec.ts`: só quem modera aplica; advertência avisa no site e por e-mail sem bloquear; suspensão bloqueia publicar, responder, editar e reagir e deixa ler; liberar com motivo e só uma vez; sem prazo vale até liberar; prazo vencido libera sozinho; banco recusa apagar; regras editáveis e de volta ao inicial);
 - o texto inicial das regras precisa da revisão da diretoria (`PEN-075`).
 
-## DT-109 — Transmissão ao vivo de jogos pelo YouTube
+## DT-117 — Transmissão ao vivo de jogos pelo YouTube
 
 - **Estado:** Aceita; implementada em 2026-12-03
 - **Data:** 2026-12-03
+- **Numeração:** registrada no início como DT-109; renumerada em 2026-12-07, ao juntar este trabalho com a `origin/dev`, que já usava DT-109 a DT-116 para outras decisões. As pendências deste grupo também mudaram: PEN-076 a PEN-080 passaram a PEN-079 a PEN-083. Os comentários das migrations `20261203100000_ao_vivo_e_google_drive` e `20261204100000_autorizacao_de_imagem_e_documentos_no_drive` ficaram com os números antigos, porque alterar uma migration já aplicada muda o checksum conferido pelo Prisma.
 - **Aprovador:** responsável do projeto ("adicionar um lugar para fazermos vídeos ao vivo"); escolheu "Transmitir jogos no site" (página "Ao vivo", transmissão pelo YouTube, sem servidor de vídeo próprio, com aviso quando começar)
 
 ### Contexto
@@ -2219,13 +2220,14 @@ Não havia vídeo no sistema. Um servidor de vídeo próprio (ingestão RTMP, co
 
 - transmissão agendada sem horário aparece em "Próximas" como "Horário a confirmar", depois das que têm data (corrigido em 2026-12-04, revisão de código);
 - não há encerramento automático: se a diretoria esquecer, o site continua mostrando "Ao vivo" até alguém encerrar; o painel mostra o aviso "No ar agora";
-- a transmissão mostra a imagem de atletas, inclusive menores; a autorização de uso de imagem não é coletada pelo sistema (`PEN-076`);
+- a transmissão mostra a imagem de atletas, inclusive menores; a autorização de uso de imagem não é coletada pelo sistema (`PEN-079`);
 - testes: regra (`live-rules.spec.ts`: links aceitos e recusados, transições), assunto do fluxo (`site-revalidate.interceptor.spec.ts`), finalidade do aviso (`channel-rules.spec.ts`), CSP (`csp.spec.ts`) e integração (`live-streams.int-spec.ts`: permissão, link recusado, agendada em "Próximas", aviso só a quem pediu e uma vez, uma no ar por vez, não exclui no ar, não volta ao ar, gravação em "Anteriores", evento privado escondido, banco recusando código inválido e duas no ar).
 
-## DT-110 — Google Drive do clube com o botão "Salvar no Drive"
+## DT-118 — Google Drive do clube com o botão "Salvar no Drive"
 
 - **Estado:** Aceita; implementada em 2026-12-03
 - **Data:** 2026-12-03
+- **Numeração:** registrada no início como DT-110; renumerada em 2026-12-07 (ver `DT-117`).
 - **Aprovador:** responsável do projeto ("conectar ao google para guardar documentos gerados pelo sistema"); escolheu os documentos "Prestação de contas (PDF)", "Relatórios (CSV)" e "Comprovantes do Caixa"; escolheu primeiro o envio automático e mudou, durante a implementação, para "o botão salvar no drive"
 
 ### Contexto
@@ -2247,22 +2249,23 @@ Os documentos gerados pelo sistema (prestação de contas, `DT-103`; relatórios
 
 ### Consequências
 
-- o Google passa a ser operador de dados pessoais (relatórios e comprovantes podem ter nomes, CPF de quem pagou etc.) com armazenamento fora do Brasil; apagar ou anonimizar algo no sistema **não** apaga a cópia no Drive (`PEN-077`);
+- o Google passa a ser operador de dados pessoais (relatórios e comprovantes podem ter nomes, CPF de quem pagou etc.) com armazenamento fora do Brasil; apagar ou anonimizar algo no sistema **não** apaga a cópia no Drive (`PEN-080`);
 - quem tem acesso à pasta no Drive passa a ver os documentos fora do controle de permissões do sistema;
 - reconectar a **mesma** conta Google não revoga o acesso anterior: o Google revoga a autorização inteira daquela conta, o que derrubaria também o acesso recém-salvo. Só a troca de conta revoga a anterior. Se gravar a conexão falhar depois de o Google conceder o acesso, o acesso novo é revogado (salvo se for a mesma conta em uso), para não ficar acesso solto sem registro (corrigido em 2026-12-04, revisão de código);
-- comprovantes anexados a pagamentos de mensalidade (enviados por atletas) ficaram de fora: só os anexos de lançamentos do Caixa (`PEN-077`);
-- o clube precisa criar o cliente OAuth no Google Cloud e, para uso por mais de 100 contas de teste, publicar o app (`drive.file` não exige verificação de escopo restrito) (`PEN-078`, `docs/15`);
+- comprovantes anexados a pagamentos de mensalidade (enviados por atletas) ficaram de fora: só os anexos de lançamentos do Caixa (`PEN-080`);
+- o clube precisa criar o cliente OAuth no Google Cloud e, para uso por mais de 100 contas de teste, publicar o app (`drive.file` não exige verificação de escopo restrito) (`PEN-081`, `docs/15`);
 - testes: regras (`drive-rules.spec.ts`: "state" válido, vencido, de outra pessoa e adulterado; PKCE com o exemplo da RFC 7636; nome de arquivo; configuração), botão (`save-to-drive.spec.tsx`) e integração (`google-drive.int-spec.ts`: permissões, "state" de outra pessoa e adulterado, token cifrado, relatório, comprovante sem duplicar, prestação de contas em PDF sem contar download, pasta apagada recriada, acesso retirado pelo Google, desconectar apagando o token e mantendo o histórico, banco recusando apagar o registro).
 
-## DT-111 — Termo de autorização de uso de imagem e voz
+## DT-119 — Termo de autorização de uso de imagem e voz
 
-- **Estado:** Aceita; implementada em 2026-12-04 (texto-modelo pendente de revisão jurídica, `PEN-079`)
+- **Estado:** Aceita; implementada em 2026-12-04 (texto-modelo pendente de revisão jurídica, `PEN-082`)
 - **Data:** 2026-12-04
-- **Aprovador:** responsável do projeto ("crie o termo de consentimento de imagem e vídeo, conforme a legislação brasileira, para menores e/ou maiores"); resolve a parte de sistema da `PEN-076`
+- **Numeração:** registrada no início como DT-111; renumerada em 2026-12-07 (ver `DT-117`).
+- **Aprovador:** responsável do projeto ("crie o termo de consentimento de imagem e vídeo, conforme a legislação brasileira, para menores e/ou maiores"); resolve a parte de sistema da `PEN-079`
 
 ### Contexto
 
-A transmissão ao vivo (`DT-109`), as fotos do clube e as notícias mostram atletas, inclusive crianças e adolescentes. O direito à imagem é da pessoa (Constituição, art. 5º, X e XXVIII, "a"; Código Civil, art. 20) e, para menores, depende do responsável e do melhor interesse (ECA, arts. 17 e 18; LGPD, art. 14). A imagem é dado pessoal; o consentimento precisa ser destacado, para finalidades determinadas e revogável a qualquer momento (LGPD, arts. 8º e 18). O sistema não coletava nenhuma autorização (`PEN-076`).
+A transmissão ao vivo (`DT-117`), as fotos do clube e as notícias mostram atletas, inclusive crianças e adolescentes. O direito à imagem é da pessoa (Constituição, art. 5º, X e XXVIII, "a"; Código Civil, art. 20) e, para menores, depende do responsável e do melhor interesse (ECA, arts. 17 e 18; LGPD, art. 14). A imagem é dado pessoal; o consentimento precisa ser destacado, para finalidades determinadas e revogável a qualquer momento (LGPD, arts. 8º e 18). O sistema não coletava nenhuma autorização (`PEN-079`).
 
 ### Decisão
 
@@ -2279,49 +2282,51 @@ A transmissão ao vivo (`DT-109`), as fotos do clube e as notícias mostram atle
 
 ### Consequências
 
-- o texto foi escrito pelo sistema e **precisa de revisão de advogado** antes de valer para atletas reais; o painel avisa isso na tela do termo (`PEN-079`);
-- a autorização do elenco público (`publicProfileConsentAt`, `DT-044`) e a da foto do time (`DT-081`) continuam como estão; não foram fundidas ao termo novo (`PEN-079`);
+- o texto foi escrito pelo sistema e **precisa de revisão de advogado** antes de valer para atletas reais; o painel avisa isso na tela do termo (`PEN-082`);
+- a autorização do elenco público (`publicProfileConsentAt`, `DT-044`) e a da foto do time (`DT-081`) continuam como estão; não foram fundidas ao termo novo (`PEN-082`);
 - a idade que decide quem assina é a do **dia da assinatura**: termo do responsável assinado antes dos 18 anos pode ser registrado depois do aniversário (cláusula 7). Para atleta já maior, a ficha pergunta quem assinou (corrigido em 2026-12-04, revisão de código);
 - o sistema não esconde sozinho quem não autorizou: a diretoria decide o enquadramento da câmera e o que publicar com base na ficha e no aviso do Ao vivo;
 - testes: regra (`image-consent-rules.spec.ts`), resumo dos usos no site (`image-consent-types.spec.ts`) e integração (`image-consent.int-spec.ts`: texto-modelo público; menor só com responsável, com arquivo, com uso e na versão em vigor; leitura da cópia auditada; substituição no histórico; banco recusando reescrever e apagar; retirada; maior de idade pela conta; menor com conta só retira; idade no dia da assinatura; só a administração publica versão nova).
 
-## DT-112 — Mais documentos no Drive e cópias sob pedido de titular
+## DT-120 — Mais documentos no Drive e cópias sob pedido de titular
 
 - **Estado:** Aceita; implementada em 2026-12-04
 - **Data:** 2026-12-04
-- **Aprovador:** responsável do projeto ("crie a PEN-077 também"; "seria bom salvar outros documentos inseridos no sistema, tipo autorização para menores na Fênix, comprovantes, etc.")
+- **Numeração:** registrada no início como DT-112; renumerada em 2026-12-07 (ver `DT-117`).
+- **Aprovador:** responsável do projeto ("crie a PEN-080 também"; "seria bom salvar outros documentos inseridos no sistema, tipo autorização para menores na Fênix, comprovantes, etc.")
 
 ### Contexto
 
-O botão "Salvar no Drive" (`DT-110`) só cobria documentos gerados pelo sistema e os comprovantes do Caixa. A `PEN-077` pedia regras para as cópias com dados pessoais: quem acessa, como atender pedido de titular, operadores na política de privacidade e se os comprovantes de mensalidade entram.
+O botão "Salvar no Drive" (`DT-118`) só cobria documentos gerados pelo sistema e os comprovantes do Caixa. A `PEN-080` pedia regras para as cópias com dados pessoais: quem acessa, como atender pedido de titular, operadores na política de privacidade e se os comprovantes de mensalidade entram.
 
 ### Decisão
 
 - **documentos novos**, cada um com a permissão do próprio documento mais `drive.save`:
-  - **Documentos de atletas:** declaração do responsável da conta do menor (`DT-092`) e termo de imagem assinado (`DT-111`); exige `athletes.read` + `files.read.restricted`;
+  - **Documentos de atletas:** declaração do responsável da conta do menor (`DT-092`) e termo de imagem assinado (`DT-119`); exige `athletes.read` + `files.read.restricted`;
   - **Comprovantes de pagamento:** comprovantes de mensalidade (`fees.read` + `files.read.restricted`) e de pedidos da loja (`orders.read` + `files.read.restricted`);
   - **Documentos de parceiros:** `partner.documents.read`;
 - **titular de cada cópia:** o envio guarda de quem são os dados (`subject_kind` `ATHLETE`, `USER` ou `PARTNER` e `subject_id`): o atleta da mensalidade ou do documento, a conta de quem comprou, o parceiro. A ficha do atleta tem o link "Documentos deste atleta salvos no Google Drive"; a lista do Drive filtra por pessoa, tipo e nome do arquivo;
 - **lista e remoção das cópias:** exigem `drive.save` **e** `files.read.restricted`, porque a lista mostra termos assinados, comprovantes e documentos de parceiros (revisão de código em 2026-12-04; antes bastava `drive.save`);
 - **apagar a cópia (pedido de titular, arquivo errado):** "Apagar do Drive" com motivo apaga o arquivo de vez no Drive (sem lixeira; com `drive.file` o sistema só alcança o que ele mesmo criou) e grava data, pessoa, motivo e forma. Cópia numa conta Google anterior o sistema não alcança: a pessoa apaga direto no Drive e registra (`manual`). O registro do envio continua; o banco só deixa preencher a remoção, uma vez (gatilho). Depois de apagada, a mesma origem pode ser salva de novo. Auditoria `drive.removed`;
-- **orientações da PEN-077 adotadas:** conta Google do clube (não pessoal), com verificação em duas etapas; pastas compartilhadas só com a diretoria (aviso na tela do Drive); Google e YouTube como operadores na política de privacidade, com transferência internacional (`docs/33`); comprovantes de mensalidade passam a entrar, porque o responsável pediu.
+- **orientações da PEN-080 adotadas:** conta Google do clube (não pessoal), com verificação em duas etapas; pastas compartilhadas só com a diretoria (aviso na tela do Drive); Google e YouTube como operadores na política de privacidade, com transferência internacional (`docs/33`); comprovantes de mensalidade passam a entrar, porque o responsável pediu.
 
 ### Consequências
 
 - o prazo de guarda das cópias segue o dos originais, ainda em definição (`PEN-011`, `PEN-073`); não há exclusão automática no Drive;
-- comprovante de um pagamento que cobre mensalidades de mais de um atleta (irmãos) fica ligado a um só deles; comprovante do Caixa não tem titular. Pedido de titular nesses casos se resolve pela busca por nome do arquivo (`PEN-080`);
+- comprovante de um pagamento que cobre mensalidades de mais de um atleta (irmãos) fica ligado a um só deles; comprovante do Caixa não tem titular. Pedido de titular nesses casos se resolve pela busca por nome do arquivo (`PEN-083`);
 - pedido de titular sobre a conta (sem atleta) acha as cópias pelo nome do arquivo ou pelo filtro de pessoa via `subjectId`; não há tela que junte, num só lugar, todos os dados de uma pessoa;
 - testes: integração (`drive-documents.int-spec.ts`: termo de imagem em "Documentos de atletas" ligado ao atleta, comprovante de mensalidade em "Comprovantes de pagamento" sem o atleta poder salvar, apagar com motivo, segunda remoção recusada, banco recusando reescrever, salvar de novo depois de apagar, cópia de outra conta só com registro manual).
 
-## DT-113 — Pacote jurídico para revisão e textos jurídicos formatados
+## DT-121 — Pacote jurídico para revisão e textos jurídicos formatados
 
 - **Estado:** Aceita; implementada em 2026-12-04
 - **Data:** 2026-12-04
+- **Numeração:** registrada no início como DT-113; renumerada em 2026-12-07 (ver `DT-117`).
 - **Aprovador:** responsável do projeto ("crie os termos de uso, política de privacidade, autorização de uso de imagem e qualquer outro documento faltante [...] deixe tudo preparado para que eu apenas apresente para um advogado revisar"; "se já existir revise e melhore [...] /imprimir/autorizacao-de-imagem, está feia visualmente")
 
 ### Contexto
 
-Os termos de uso e a política de privacidade eram rascunhos 0.1 (`docs/32`, `docs/33`) que misturavam o texto ao usuário com notas internas. O termo de imagem (`DT-111`), a declaração do responsável (`DT-092`), as regras do fórum (`DT-108`) e os avisos das telas estavam só no código. Faltavam o registro das operações de tratamento (LGPD, art. 37; `PEN-011`) e o procedimento de incidente (art. 48; `PEN-014`). O site mostrava os textos jurídicos como texto corrido (`white-space: pre-line`), sem títulos, e o formulário do termo de imagem para imprimir não tinha cabeçalho, caixas de marcar nem espaço de assinatura.
+Os termos de uso e a política de privacidade eram rascunhos 0.1 (`docs/32`, `docs/33`) que misturavam o texto ao usuário com notas internas. O termo de imagem (`DT-119`), a declaração do responsável (`DT-092`), as regras do fórum (`DT-108`) e os avisos das telas estavam só no código. Faltavam o registro das operações de tratamento (LGPD, art. 37; `PEN-011`) e o procedimento de incidente (art. 48; `PEN-014`). O site mostrava os textos jurídicos como texto corrido (`white-space: pre-line`), sem títulos, e o formulário do termo de imagem para imprimir não tinha cabeçalho, caixas de marcar nem espaço de assinatura.
 
 ### Decisão
 
@@ -2329,7 +2334,7 @@ Os termos de uso e a política de privacidade eram rascunhos 0.1 (`docs/32`, `do
 - **sem inventar regra:** bases legais e prazos não decididos aparecem como `[PROPOSTA]` (sugestão para o advogado) ou `[PREENCHER]`; documentos que dependem de regra de negócio ainda não decidida (contrato de parceria, regras de agendamento, regulamento da afiliação) não foram escritos e estão listados no índice;
 - **arquivo para entregar:** `docs/juridico/Fenix-Volei-documentos-para-revisao-juridica.docx`, gerado dos Markdown, para o advogado comentar e usar o controle de alterações no Word. O gerador ficou fora do repositório para não acrescentar a dependência `docx` ao projeto; os Markdown são a fonte;
 - **formato dos textos jurídicos:** `components/legal-text.tsx` (`lib/legal-text.ts`) mostra "1. Título" sem ponto final como título, "- item" como lista e linha em branco como parágrafo; texto sem essas marcas continua como antes. Usado em `/termos`, `/privacidade`, `/autorizacao-de-imagem`, no termo da área do atleta e no formulário impresso. Os textos do pacote já vêm nesse formato, para colar direto em Configurações;
-- **formulário do termo de imagem:** folha A4 na tela e no papel, com cabeçalho do clube (logo, nome oficial, endereço e e-mail de Configurações), versão e código do termo, campos com rótulo, caixas de SIM/NÃO numa tabela, termo em duas colunas na impressão e assinaturas com linha. Entrou a linha "Assinatura do atleta de 16 ou 17 anos, junto com o responsável" (Código Civil, arts. 4º, I, e 1.634, VII), e a "ciência" ficou para 12 a 15 anos; ambas aguardam confirmação do advogado (`PEN-079`).
+- **formulário do termo de imagem:** folha A4 na tela e no papel, com cabeçalho do clube (logo, nome oficial, endereço e e-mail de Configurações), versão e código do termo, campos com rótulo, caixas de SIM/NÃO numa tabela, termo em duas colunas na impressão e assinaturas com linha. Entrou a linha "Assinatura do atleta de 16 ou 17 anos, junto com o responsável" (Código Civil, arts. 4º, I, e 1.634, VII), e a "ciência" ficou para 12 a 15 anos; ambas aguardam confirmação do advogado (`PEN-082`).
 
 ### Consequências
 

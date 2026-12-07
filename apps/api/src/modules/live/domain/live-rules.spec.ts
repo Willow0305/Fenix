@@ -1,7 +1,7 @@
 import { canTransition } from '../../../common/domain/state-machine';
 import { LIVE_TRANSITIONS, parseYoutubeVideoId, youtubeEmbedUrl } from './live-rules';
 
-describe('transmissão ao vivo (DT-109)', () => {
+describe('transmissão ao vivo (DT-117)', () => {
   const id = 'dQw4w9WgXcQ';
 
   it.each([

@@ -57,7 +57,7 @@ function toLocalInput(iso: string | null): string {
 
 type Pending = { stream: LiveStreamAdmin; action: 'start' | 'end' | 'delete' };
 
-/** Ao vivo (DT-109): a diretoria cola o link da transmissão do YouTube e coloca no ar. */
+/** Ao vivo (DT-117): a diretoria cola o link da transmissão do YouTube e coloca no ar. */
 export default function AdminLivePage() {
   const { can } = useAuth();
   const [page, setPage] = useState(1);

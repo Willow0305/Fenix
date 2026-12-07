@@ -36,7 +36,7 @@ export async function createTestContext(): Promise<TestContext> {
   process.env['MAIL_OUTBOX_DIR'] = outboxDir;
   process.env['WHATSAPP_OUTBOX_DIR'] = whatsappOutboxDir;
   process.env['STORAGE_LOCAL_DIR'] = mkdtempSync(join(tmpdir(), 'fenix-storage-'));
-  // Google Drive simulado numa pasta temporária (DT-110).
+  // Google Drive simulado numa pasta temporária (DT-118).
   process.env['DRIVE_OUTBOX_DIR'] ??= mkdtempSync(join(tmpdir(), 'fenix-drive-'));
   process.env['WEB_ORIGIN'] = 'http://localhost:3000';
   process.env['THROTTLE_DISABLED'] = 'true';

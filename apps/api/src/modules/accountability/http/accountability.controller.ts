@@ -171,7 +171,7 @@ export class AccountabilityController {
     res.send(file.content);
   }
 
-  /** "Salvar no Drive" (DT-110): o mesmo PDF do download, na pasta "Prestação de contas". */
+  /** "Salvar no Drive" (DT-118): o mesmo PDF do download, na pasta "Prestação de contas". */
   @Post(':id/drive')
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.accountabilityRead, PERMISSIONS.driveSave)

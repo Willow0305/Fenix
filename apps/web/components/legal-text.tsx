@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { parseLegalText } from '../lib/legal-text';
 
 /**
- * Texto jurídico com títulos, listas e parágrafos (DT-113). `level` é o nível do título
+ * Texto jurídico com títulos, listas e parágrafos (DT-121). `level` é o nível do título
  * principal: 2 numa página que já tem h1.
  */
 export function LegalText({

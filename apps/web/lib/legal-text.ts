@@ -1,7 +1,7 @@
 /**
  * Estrutura dos textos jurídicos salvos em Configurações (termos, política, termo de imagem):
  * texto simples, em que "1. Título" sem ponto final vira título, "- item" vira lista e linha em
- * branco separa parágrafos (DT-113). Texto sem nenhuma dessas marcas continua igual: cada
+ * branco separa parágrafos (DT-121). Texto sem nenhuma dessas marcas continua igual: cada
  * parágrafo com suas quebras de linha.
  */
 export type LegalBlock =

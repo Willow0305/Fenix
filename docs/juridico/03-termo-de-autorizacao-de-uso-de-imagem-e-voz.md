@@ -1,10 +1,10 @@
 # Termo de autorização de uso de imagem e voz — proposta da versão 2
 
-> **Para revisão jurídica.** Não usar com atletas reais antes da aprovação (`PEN-079`).
+> **Para revisão jurídica.** Não usar com atletas reais antes da aprovação (`PEN-082`).
 > Substitui, depois de aprovado, a versão 1 publicada pelo sistema
 > (`apps/api/src/modules/image-consent/domain/image-consent-rules.ts`, `DEFAULT_IMAGE_TERM`).
 > Quem assinou a versão 1 continua vinculado a ela até assinar de novo; cada autorização
-> guarda a versão exata do texto, com hash SHA-256 (`DT-111`).
+> guarda a versão exata do texto, com hash SHA-256 (`DT-119`).
 
 | Controle | Valor |
 |---|---|
@@ -95,8 +95,8 @@ Constituição Federal, art. 5º, incisos X e XXVIII, alínea "a"; Código Civil
 | Identificação do clube | ausente; só "o clube" | item 1 com nome, documento, endereço e canal | LGPD, art. 9º, III e IV: a pessoa deve saber quem é o controlador e como falar com ele |
 | Canais | "canais oficiais do clube" | item 3 lista site, redes e canal do YouTube | LGPD, art. 8º, § 4º: autorização genérica é nula; o lugar da divulgação faz parte da finalidade |
 | Novo canal | não previsto | só com nova autorização | LGPD, art. 9º, § 2º: mudança de finalidade pede novo consentimento quando incompatível |
-| Retirada pelo menor | só "pelo responsável" | o atleta menor com conta também pode retirar | é o que o sistema já permite (`DT-111`); retirar só reduz o uso |
-| Prazo de retirada | 30 dias fixo | `[PREENCHER]`, proposta de 30 | o prazo não tem fonte legal; é decisão a confirmar (`PEN-079`) |
+| Retirada pelo menor | só "pelo responsável" | o atleta menor com conta também pode retirar | é o que o sistema já permite (`DT-119`); retirar só reduz o uso |
+| Prazo de retirada | 30 dias fixo | `[PREENCHER]`, proposta de 30 | o prazo não tem fonte legal; é decisão a confirmar (`PEN-082`) |
 | Assinatura de 16 e 17 anos | só "ciência" a partir de 12 anos | o atleta de 16 ou 17 anos assina junto com o responsável; de 12 a 15, ciência | Código Civil, arts. 3º, 4º, I, e 1.634, VII: até 16 anos o responsável representa; de 16 a 18, assiste (o adolescente assina junto) |
 | Guarda da via | "acesso restrito" | explica a finalidade da guarda: provar a autorização e a retirada | LGPD, art. 8º, § 2º: cabe ao controlador provar o consentimento |
 | Base legal | sem arts. 3º, 4º, 9º e 1.634 do CC | incluídos | ver as linhas acima |

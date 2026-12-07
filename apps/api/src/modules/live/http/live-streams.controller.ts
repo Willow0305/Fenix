@@ -51,7 +51,7 @@ class LiveStreamDto {
   scheduledFor?: string;
 }
 
-/** Transmissão ao vivo de jogos pelo YouTube (DT-109). */
+/** Transmissão ao vivo de jogos pelo YouTube (DT-117). */
 @ApiTags('Ao vivo')
 @Controller()
 export class LiveStreamsController {

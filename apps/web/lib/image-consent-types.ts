@@ -1,4 +1,4 @@
-/** Autorização de uso de imagem e voz (DT-111). */
+/** Autorização de uso de imagem e voz (DT-119). */
 export type ImageUse = 'allowsSiteAndSocial' | 'allowsLiveStreams' | 'allowsNameWithImage';
 
 export type ImageUses = Record<ImageUse, boolean>;

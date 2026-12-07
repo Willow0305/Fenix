@@ -10,53 +10,53 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 #### Adicionado
 
-- pacote para revisão jurídica em `docs/juridico/`: índice para o advogado, termos de uso e política de privacidade (propostas 0.2), termo de autorização de uso de imagem e voz (proposta da versão 2), declaração do responsável da conta do atleta menor, regras do fórum, avisos curtos das telas, registro das operações de tratamento (LGPD, art. 37) e procedimento de incidente de segurança (LGPD, art. 48). Cada documento separa o texto para publicar das perguntas ao advogado, com fontes oficiais. Também em um arquivo único do Word, `Fenix-Volei-documentos-para-revisao-juridica.docx`, para comentários e controle de alterações (DT-113).
+- pacote para revisão jurídica em `docs/juridico/`: índice para o advogado, termos de uso e política de privacidade (propostas 0.2), termo de autorização de uso de imagem e voz (proposta da versão 2), declaração do responsável da conta do atleta menor, regras do fórum, avisos curtos das telas, registro das operações de tratamento (LGPD, art. 37) e procedimento de incidente de segurança (LGPD, art. 48). Cada documento separa o texto para publicar das perguntas ao advogado, com fontes oficiais. Também em um arquivo único do Word, `Fenix-Volei-documentos-para-revisao-juridica.docx`, para comentários e controle de alterações (DT-121).
 
 #### Alterado
 
-- termos, política de privacidade e termo de imagem aparecem no site com títulos, listas e parágrafos, em vez de texto corrido (DT-113).
-- o termo de autorização de uso de imagem para imprimir virou uma folha A4: cabeçalho com a logo, o nome oficial, o endereço e o e-mail do clube, campos com rótulo, caixas de SIM e NÃO, o termo em duas colunas no papel e linhas de assinatura, incluindo a do atleta de 16 ou 17 anos junto com o responsável (DT-113, PEN-079).
+- termos, política de privacidade e termo de imagem aparecem no site com títulos, listas e parágrafos, em vez de texto corrido (DT-121).
+- o termo de autorização de uso de imagem para imprimir virou uma folha A4: cabeçalho com a logo, o nome oficial, o endereço e o e-mail do clube, campos com rótulo, caixas de SIM e NÃO, o termo em duas colunas no papel e linhas de assinatura, incluindo a do atleta de 16 ou 17 anos junto com o responsável (DT-121, PEN-082).
 - `docs/32` e `docs/33` apontam para as novas versões em `docs/juridico/`.
 - a folha do termo de imagem segue a identidade visual (`docs/12`): títulos das seções em Barlow Condensed, sem caixa alta e sem vermelho; filete fino preto no cabeçalho, no lugar da borda vermelha grossa; fundo, bordas e cantos com os tokens do site; textos pequenos com pelo menos 0,75rem. Os títulos principais dos textos jurídicos no site também passam a usar a fonte de título.
 
 #### Corrigido
 
-- "Ao vivo" no menu do site agora aparece destacado, com o ponto vermelho parado e o texto claro; antes o estilo do menu escondia o ponto (DT-109).
+- "Ao vivo" no menu do site agora aparece destacado, com o ponto vermelho parado e o texto claro; antes o estilo do menu escondia o ponto (DT-117).
 - Ao vivo (painel): "Editar" leva o foco ao formulário e não anima a rolagem para quem pediu menos movimento no aparelho.
 - Ficha do atleta: quando "Ver termo assinado" falha, o aviso é de erro, e não mais um aviso verde de sucesso.
 - Minha conta → Atleta: "Uso da sua imagem" mostra carregamento e, se falhar, um aviso de erro, em vez de sumir.
 - Google Drive (painel): com filtro ligado e nada encontrado, a lista diz "Nenhum documento com esses filtros." e oferece "Limpar filtros".
-- Os campos de termos, política e termo de imagem nas configurações explicam que "1. Título" sem ponto final vira título e "- " vira item de lista (DT-113).
+- Os campos de termos, política e termo de imagem nas configurações explicam que "1. Título" sem ponto final vira título e "- " vira item de lista (DT-121).
 
 ### Autorização de uso de imagem e mais documentos no Drive (2026-12-04)
 
 #### Adicionado
 
-- termo de autorização de uso de imagem e voz, para atletas menores (assinado pelo responsável) e maiores de idade, com três usos marcados um a um: site e redes sociais, transmissões e gravações no YouTube, e nome junto da imagem. A diretoria imprime o termo pela ficha do atleta, registra a via assinada e retira quando pedirem; o atleta maior de idade autoriza ou retira em Minha conta → Atleta. O texto tem versões, fica em `/autorizacao-de-imagem` e pode ser ajustado em Configurações → Termo de uso de imagem. A tela Ao vivo mostra os atletas ativos que não autorizaram transmissões (DT-111; migração `20261204100000_autorizacao_de_imagem_e_documentos_no_drive`).
-- "Salvar no Drive" também na declaração do responsável, no termo de imagem assinado, nos comprovantes de mensalidade e de pedidos e nos documentos de parceiros, em pastas próprias (DT-112).
-- "Apagar do Drive", com motivo, para atender pedido de titular: a ficha do atleta leva aos documentos dele salvos no Drive, e a lista do Drive filtra por tipo, pessoa e nome do arquivo (DT-112, PEN-077).
+- termo de autorização de uso de imagem e voz, para atletas menores (assinado pelo responsável) e maiores de idade, com três usos marcados um a um: site e redes sociais, transmissões e gravações no YouTube, e nome junto da imagem. A diretoria imprime o termo pela ficha do atleta, registra a via assinada e retira quando pedirem; o atleta maior de idade autoriza ou retira em Minha conta → Atleta. O texto tem versões, fica em `/autorizacao-de-imagem` e pode ser ajustado em Configurações → Termo de uso de imagem. A tela Ao vivo mostra os atletas ativos que não autorizaram transmissões (DT-119; migração `20261204100000_autorizacao_de_imagem_e_documentos_no_drive`).
+- "Salvar no Drive" também na declaração do responsável, no termo de imagem assinado, nos comprovantes de mensalidade e de pedidos e nos documentos de parceiros, em pastas próprias (DT-120).
+- "Apagar do Drive", com motivo, para atender pedido de titular: a ficha do atleta leva aos documentos dele salvos no Drive, e a lista do Drive filtra por tipo, pessoa e nome do arquivo (DT-120, PEN-080).
 
 #### Alterado
 
 - a política de privacidade (rascunho) cita o YouTube e o Google Drive como operadores, com transferência internacional, e o termo de uso de imagem (`docs/33`).
-- a lista de documentos salvos no Drive e o "Apagar do Drive" exigem também a permissão de ver arquivos restritos (DT-112).
+- a lista de documentos salvos no Drive e o "Apagar do Drive" exigem também a permissão de ver arquivos restritos (DT-120).
 
 #### Corrigido
 
-- reconectar a mesma conta Google não derruba mais o acesso ao Drive; e, se gravar a conexão falhar, o acesso recém-concedido é revogado (DT-110).
-- transmissão agendada sem horário aparece em "Próximas" como "Horário a confirmar" (DT-109).
-- termo de imagem assinado pelo responsável antes de o atleta fazer 18 anos pode ser registrado depois do aniversário; a ficha pergunta quem assinou (DT-111).
+- reconectar a mesma conta Google não derruba mais o acesso ao Drive; e, se gravar a conexão falhar, o acesso recém-concedido é revogado (DT-118).
+- transmissão agendada sem horário aparece em "Próximas" como "Horário a confirmar" (DT-117).
+- termo de imagem assinado pelo responsável antes de o atleta fazer 18 anos pode ser registrado depois do aniversário; a ficha pergunta quem assinou (DT-119).
 
 ### Ao vivo e Google Drive (2026-12-03)
 
 #### Adicionado
 
-- página "Ao vivo" no site com o jogo transmitido pelo YouTube do clube, as próximas transmissões e as gravações; "Ao vivo" aparece no menu enquanto há transmissão no ar e a página atualiza sozinha. No painel, Comunicação → Ao vivo: colar o link do YouTube, ligar a um jogo da agenda, colocar no ar e encerrar; quem pediu avisos de "Eventos e jogos" é avisado quando começa (DT-109).
-- Google Drive do clube: o administrador conecta a conta Google em Configurações → Google Drive, e a diretoria salva no Drive, pelo botão "Salvar no Drive", a prestação de contas em PDF, os relatórios em CSV e os comprovantes do Caixa, em pastas separadas. O sistema só enxerga os arquivos que ele mesmo cria, e o mesmo arquivo não é enviado duas vezes (DT-110; migração `20261203100000_ao_vivo_e_google_drive`).
+- página "Ao vivo" no site com o jogo transmitido pelo YouTube do clube, as próximas transmissões e as gravações; "Ao vivo" aparece no menu enquanto há transmissão no ar e a página atualiza sozinha. No painel, Comunicação → Ao vivo: colar o link do YouTube, ligar a um jogo da agenda, colocar no ar e encerrar; quem pediu avisos de "Eventos e jogos" é avisado quando começa (DT-117).
+- Google Drive do clube: o administrador conecta a conta Google em Configurações → Google Drive, e a diretoria salva no Drive, pelo botão "Salvar no Drive", a prestação de contas em PDF, os relatórios em CSV e os comprovantes do Caixa, em pastas separadas. O sistema só enxerga os arquivos que ele mesmo cria, e o mesmo arquivo não é enviado duas vezes (DT-118; migração `20261203100000_ao_vivo_e_google_drive`).
 
 #### Alterado
 
-- a política de segurança de conteúdo do site libera o player sem cookies do YouTube e as miniaturas das gravações (DT-109).
+- a política de segurança de conteúdo do site libera o player sem cookies do YouTube e as miniaturas das gravações (DT-117).
 
 #### Corrigido
 

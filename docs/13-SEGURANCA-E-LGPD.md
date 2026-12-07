@@ -287,33 +287,33 @@ Dados de saúde/prontuário continuam fora do escopo, mesmo com responsável.
 - sem ferramenta de terceiros nem cookie de análise, não há banner de consentimento para essa medição; se um dia houver ferramenta externa, a decisão volta para cá;
 - o dado serve só para "mais lidas" (últimos 7 dias) e pode ser apagado a qualquer momento sem afetar o conteúdo.
 
-### Transmissão ao vivo (DT-109)
+### Transmissão ao vivo (DT-117)
 
 - o vídeo fica no YouTube do clube; o sistema guarda só o código do vídeo, sem dado de quem assiste;
 - o player usa `youtube-nocookie.com`: o YouTube só grava cookies depois que a pessoa dá o play. Nenhum script do YouTube roda nas nossas páginas (iframe com `sandbox`, CSP restrita ao player e às miniaturas);
-- a transmissão mostra a imagem de atletas, inclusive crianças e adolescentes. Desde `DT-111`, a autorização de uso de imagem é registrada na ficha do atleta (abaixo) e a tela Ao vivo mostra quem não autorizou transmissões.
+- a transmissão mostra a imagem de atletas, inclusive crianças e adolescentes. Desde `DT-119`, a autorização de uso de imagem é registrada na ficha do atleta (abaixo) e a tela Ao vivo mostra quem não autorizou transmissões.
 
-### Autorização de uso de imagem e voz (DT-111)
+### Autorização de uso de imagem e voz (DT-119)
 
 - base: consentimento destacado, para usos determinados e revogável (LGPD, arts. 7º, I, e 8º); para menores, consentimento específico de pelo menos um dos pais ou do responsável legal, no melhor interesse da criança e do adolescente (LGPD, art. 14; ECA, arts. 17 e 18); direito à imagem (Constituição, art. 5º, X e XXVIII, "a"; Código Civil, art. 20);
 - três usos marcados um a um (site e redes; transmissões e gravações no YouTube; nome junto da imagem); o banco recusa autorização sem uso. Não autorizar não impede treinar nem jogar;
 - menor só com o responsável, no termo impresso e assinado, com a via guardada como documento confidencial do atleta (leitura restrita e auditada); maior de idade também pela própria conta. Retirar é gratuito e a qualquer momento: a diretoria registra, ou o próprio atleta na conta (inclusive o menor, porque retirar só reduz o uso);
 - cada autorização aponta a versão exata do termo (texto imutável com hash) e não é apagada nem reescrita (gatilho); retirar só preenche data, pessoa e motivo;
-- o texto-modelo precisa de revisão jurídica antes de valer para atletas reais (`PEN-079`).
+- o texto-modelo precisa de revisão jurídica antes de valer para atletas reais (`PEN-082`).
 
-### Google Drive do clube (DT-110)
+### Google Drive do clube (DT-118)
 
 - o acesso ao Google é o mínimo possível (`drive.file`): o sistema só cria e vê os próprios arquivos e pastas. O token de atualização fica cifrado (AES-256-GCM), nunca aparece em resposta, log ou auditoria, e é apagado e revogado ao desconectar ou trocar de conta;
 - **nada vai sozinho:** cada documento é enviado por um clique de quem tem `drive.save` **e** a permissão do próprio documento; o envio fica registrado (`google_drive_uploads`, auditoria `drive.saved`), sem cópia do conteúdo no banco;
 - relatórios e comprovantes podem ter dados pessoais (nomes, valores, CPF em recibos). Ao chegar no Drive, o acesso passa a depender do compartilhamento da pasta no Google, fora das permissões do sistema; a tela do Drive orienta a compartilhar só com quem precisa;
 - apagar, corrigir ou anonimizar algo no sistema **não** alcança a cópia no Drive. O Google armazena fora do Brasil (transferência internacional, art. 33 da LGPD);
-- desde `DT-112`, cada cópia guarda de quem são os dados (atleta, conta ou parceiro). **Pedido de titular** (art. 18): a ficha do atleta leva às cópias dele, a lista do Drive filtra por pessoa, tipo e nome, e "Apagar do Drive" apaga o arquivo de vez, registrando data, pessoa e motivo; cópia numa conta Google anterior é apagada direto no Drive e registrada à mão. O prazo de guarda das cópias segue o dos originais (`PEN-011`, `PEN-073`);
+- desde `DT-120`, cada cópia guarda de quem são os dados (atleta, conta ou parceiro). **Pedido de titular** (art. 18): a ficha do atleta leva às cópias dele, a lista do Drive filtra por pessoa, tipo e nome, e "Apagar do Drive" apaga o arquivo de vez, registrando data, pessoa e motivo; cópia numa conta Google anterior é apagada direto no Drive e registrada à mão. O prazo de guarda das cópias segue o dos originais (`PEN-011`, `PEN-073`);
 - também podem ir ao Drive, com a permissão de cada documento: comprovantes de mensalidade e da loja, declaração do responsável, termo de imagem assinado e documentos de parceiros. Documentos de atletas podem ter dados de crianças e adolescentes: a pasta é só da diretoria;
 - Google (Drive e YouTube) entra no inventário de operadores abaixo.
 
 ## Terceiros e operadores
 
-- inventariar hospedagem, banco, objeto, e-mail, observabilidade, futuros gateways e o Google (Drive do clube, `DT-110`; player do YouTube, `DT-109`);
+- inventariar hospedagem, banco, objeto, e-mail, observabilidade, futuros gateways e o Google (Drive do clube, `DT-118`; player do YouTube, `DT-117`);
 - contrato define finalidade/instruções, segurança, suboperadores, localização/transferência, incidente, exclusão e retorno;
 - conceder mínimo acesso e usar credenciais separadas;
 - avaliar transferência internacional quando houver;

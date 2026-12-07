@@ -118,7 +118,7 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 /**
- * Transmissões ao vivo de jogos (DT-109). O vídeo fica no YouTube do clube; o sistema guarda
+ * Transmissões ao vivo de jogos (DT-117). O vídeo fica no YouTube do clube; o sistema guarda
  * só o código do vídeo, mostra o player em "Ao vivo" e avisa quem pediu avisos de eventos
  * quando a transmissão entra no ar.
  */

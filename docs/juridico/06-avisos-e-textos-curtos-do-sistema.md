@@ -45,7 +45,7 @@ Botão para retirar: "Parar de receber por WhatsApp".
 
 ## 5. Uso de imagem pela própria conta (atleta maior de idade)
 
-Local: Minha conta → Atleta (`apps/web/components/my-image-authorization.tsx`, `DT-111`). O
+Local: Minha conta → Atleta (`apps/web/components/my-image-authorization.tsx`, `DT-119`). O
 termo completo fica num bloco "Ler o termo (versão N)", fechado por padrão.
 
 > Marque só o que você autoriza: [três usos, um a um]

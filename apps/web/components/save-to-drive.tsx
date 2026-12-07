@@ -10,7 +10,7 @@ import { Icon } from './icon';
 import { Alert } from './ui';
 
 /**
- * Botão "Salvar no Drive" (DT-110): envia o documento gerado pelo sistema para a pasta do
+ * Botão "Salvar no Drive" (DT-118): envia o documento gerado pelo sistema para a pasta do
  * clube no Google Drive. Só aparece para quem pode salvar e quando o servidor tem o Google
  * configurado; sem conta conectada, a mensagem da API diz o que fazer.
  */

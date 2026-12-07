@@ -10,7 +10,7 @@ import {
   verifyState
 } from './drive-rules';
 
-describe('Google Drive: autorização (DT-110)', () => {
+describe('Google Drive: autorização (DT-118)', () => {
   const key = stateKey(Buffer.alloc(32, 7));
   const user = '7d0f5a8e-3a3c-4c55-9b9e-2d1f0a9c1e11';
   const now = new Date('2026-12-03T12:00:00Z');

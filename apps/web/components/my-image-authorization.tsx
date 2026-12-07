@@ -18,7 +18,7 @@ import { LegalText } from './legal-text';
 import { Alert, ConfirmDialog, ErrorSummary, Skeleton, useSubmit } from './ui';
 
 /**
- * Uso de imagem na área do atleta (DT-111). Maior de idade autoriza, muda os usos ou retira
+ * Uso de imagem na área do atleta (DT-119). Maior de idade autoriza, muda os usos ou retira
  * aqui; menor vê o que o responsável autorizou e também pode retirar.
  */
 export function MyImageAuthorization() {

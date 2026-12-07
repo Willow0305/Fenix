@@ -142,7 +142,7 @@ function folderIdsOf(value: unknown): FolderIds {
 }
 
 /**
- * Google Drive do clube (DT-110). A administração conecta a conta Google do clube; a
+ * Google Drive do clube (DT-118). A administração conecta a conta Google do clube; a
  * diretoria salva documentos gerados pelo sistema com o botão "Salvar no Drive". O sistema só
  * enxerga as pastas e arquivos que ele mesmo cria; guarda o registro do envio (nome, tamanho,
  * hash, link), nunca uma cópia do conteúdo.
@@ -383,7 +383,7 @@ export class DriveService {
   }
 
   /**
-   * Apaga a cópia no Drive (pedido de titular, arquivo errado) e guarda o motivo (DT-112).
+   * Apaga a cópia no Drive (pedido de titular, arquivo errado) e guarda o motivo (DT-120).
    * Cópia de outra conta Google o sistema não alcança: a pessoa apaga direto no Drive e
    * marca `manual`.
    */
