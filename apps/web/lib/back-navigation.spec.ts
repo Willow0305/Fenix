@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-import { backLabelFor, backTargetFor, hasOwnBackLink } from './back-navigation';
+import { backLabelFor, backTargetFor, hasOwnBackLink, isWithoutBack } from './back-navigation';
+import { PUBLIC_NAV } from './site-nav';
 
 const APP_DIR = join(__dirname, '..', 'app');
 
@@ -50,7 +51,7 @@ describe('navegação de volta (DT-122)', () => {
   it.each(PAGES.map(({ route, file }) => [route, file]))(
     '%s tem um jeito de voltar sem o botão do navegador',
     (route, file) => {
-      if (route === '/' || route === '/admin') {
+      if (isWithoutBack(route)) {
         expect(backTargetFor(route)).toBeNull();
 
         return;
@@ -101,6 +102,22 @@ describe('navegação de volta (DT-122)', () => {
   it('ignora consulta, âncora e barra no fim', () => {
     expect(backTargetFor('/admin/atletas/1?aba=dados#documentos')?.href).toBe('/admin/atletas');
     expect(backTargetFor('/loja/pedido/')?.href).toBe('/loja');
+  });
+
+  it('menu principal, carrinho e Entrar ficam sem "Voltar" (estão no cabeçalho)', () => {
+    for (const { href } of PUBLIC_NAV) {
+      expect(backTargetFor(href)).toBeNull();
+    }
+
+    expect(PUBLIC_NAV.map((item) => item.href)).toEqual(
+      expect.arrayContaining(['/sobre', '/times', '/noticias', '/eventos', '/loja', '/contato'])
+    );
+    expect(backTargetFor('/loja/carrinho')).toBeNull();
+    expect(backTargetFor('/entrar')).toBeNull();
+    // Subpáginas continuam com o link.
+    expect(backTargetFor('/noticias/uma-noticia')?.href).toBe('/noticias');
+    expect(backTargetFor('/forum/regras')?.href).toBe('/forum');
+    expect(backTargetFor('/cadastro')?.href).toBe('/');
   });
 
   it('páginas iniciais e páginas com destino próprio não recebem o link automático', () => {

@@ -10,13 +10,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 #### Adicionado
 
-- toda página, menos o Início e o Painel, tem o link "Voltar" no topo, à esquerda, acima do título, com o destino no texto ("Voltar aos atletas", "Voltar às configurações"). Antes, a maioria das páginas só voltava pelo botão do navegador (DT-122).
+- as páginas têm o link "Voltar" no topo, à esquerda, acima do título, com o destino no texto ("Voltar aos atletas", "Voltar às configurações"). Antes, a maioria das páginas só voltava pelo botão do navegador (DT-122). Ficam sem ele o Painel, as páginas do menu principal do site (Início, Sobre, Times, Notícias, Eventos, Loja, Parceiros, Fórum, Contato), o carrinho e Entrar, que já estão no cabeçalho.
 - voltar para uma lista mantém os filtros e a rolagem quando ela foi a página anterior.
 - tópico do fórum volta para a categoria, serviço de parceiro para o parceiro e as folhas para imprimir para quem as abriu (ficha do atleta, carteirinhas ou termo no site).
 
 #### Alterado
 
-- os "Voltar" que existiam em algumas páginas (painel, notícia, evento, fórum, pedido) foram trocados pelo link comum, no mesmo lugar em todo o sistema; no carrinho, "Continuar comprando" passou para o mesmo lugar; na folha do termo de imagem, "Ler no site" virou "Voltar ao termo de uso de imagem".
+- os "Voltar" que existiam em algumas páginas (painel, notícia, evento, fórum, pedido) foram trocados pelo link comum, no mesmo lugar em todo o sistema; na folha do termo de imagem, "Ler no site" virou "Voltar ao termo de uso de imagem".
 
 ### Junção da `dev` local com a `origin/dev` (2026-12-07)
 

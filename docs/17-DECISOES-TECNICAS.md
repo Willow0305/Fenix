@@ -2626,11 +2626,12 @@ Das 108 páginas, só 17 tinham um jeito de voltar, e cada uma de um jeito: no p
 
 ### Decisão
 
-- **um lugar só:** o link fica no topo do conteúdo, à esquerda, acima do título, em todas as páginas menos o Início (`/`) e o Painel (`/admin`), as páginas iniciais de cada área. É posto pelos layouts (`(site)/layout.tsx` e `AdminShell`), não por cada página; no site fica na largura do conteúdo, como faixa da página, mesmo quando a coluna do texto é mais estreita;
+- **um lugar só:** o link fica no topo do conteúdo, à esquerda, acima do título, em todas as páginas menos o Painel (`/admin`) e as que o cabeçalho já leva (último item). É posto pelos layouts (`(site)/layout.tsx` e `AdminShell`), não por cada página; no site fica na largura do conteúdo, como faixa da página, mesmo quando a coluna do texto é mais estreita;
 - **destino pela hierarquia dos endereços** (`lib/back-navigation.ts`): sobe pelos segmentos até a primeira página conhecida (`/admin/atletas/1` → `/admin/atletas`; `/validar/x` → `/`), e o texto diz o destino ("Voltar aos atletas", "Voltar ao Caixa Fênix"), porque leitores de tela navegam pela lista de links. "Recuperar senha" e "Redefinir senha" voltam para Entrar;
 - **histórico só quando é seguro** (`components/back-link.tsx`): o link é um link de verdade (abre em nova aba com Ctrl/Cmd); no clique simples, se a página anterior da aba é o próprio destino, usa o histórico do navegador, que devolve a lista com os filtros e a rolagem de antes (`docs/29`); senão navega pelo link;
-- **páginas com destino próprio:** o tópico do fórum volta para a categoria dele, o serviço de parceiro para o parceiro, o carrinho mostra "Continuar comprando" e as folhas para imprimir voltam para quem as abriu (ficha do atleta, carteirinhas ou termo no site), na barra que não sai no papel. O produto da loja mantém o caminho "Loja / categoria / produto";
-- os links "Voltar" que já existiam nas páginas foram retirados, para não haver dois.
+- **páginas com destino próprio:** o tópico do fórum volta para a categoria dele, o serviço de parceiro para o parceiro e as folhas para imprimir voltam para quem as abriu (ficha do atleta, carteirinhas ou termo no site), na barra que não sai no papel. O produto da loja mantém o caminho "Loja / categoria / produto";
+- os links "Voltar" que já existiam nas páginas foram retirados, para não haver dois;
+- **sem "Voltar" onde o cabeçalho já leva** (pedido do responsável em 2026-12-07, logo após a primeira versão: "tire o voltar ao início das telas públicas tipo Sobre, Times, Notícias, Eventos, Loja, Parceiros, Fórum, Contato, carrinho" e "Entrar"): as páginas do menu principal (`PUBLIC_NAV`, que passou para `lib/site-nav.ts` e serve ao cabeçalho e a esta regra), o carrinho e Entrar não mostram o link. As subpáginas delas continuam com ele (notícia → "Voltar às notícias"). O carrinho voltou a ter só o "Continuar comprando" que já existia no cabeçalho da página.
 
 ### Consequências
 

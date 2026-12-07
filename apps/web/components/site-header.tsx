@@ -6,6 +6,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import { useAuth } from '../lib/auth-context';
 import { useCart } from '../lib/cart-context';
+import { PUBLIC_NAV } from '../lib/site-nav';
 import { useMenuDismiss } from '../lib/use-menu-dismiss';
 import { BrandLogo } from './brand-logo';
 import styles from './site-header.module.scss';
@@ -13,22 +14,7 @@ import { Avatar } from './avatar';
 import { NotificationBell } from './notification-bell';
 import { Icon } from './icon';
 
-export interface NavItem {
-  readonly href: string;
-  readonly label: string;
-}
-
-export const PUBLIC_NAV: readonly NavItem[] = [
-  { href: '/', label: 'Início' },
-  { href: '/sobre', label: 'Sobre' },
-  { href: '/times', label: 'Times' },
-  { href: '/noticias', label: 'Notícias' },
-  { href: '/eventos', label: 'Eventos' },
-  { href: '/loja', label: 'Loja' },
-  { href: '/parceiros', label: 'Parceiros' },
-  { href: '/forum', label: 'Fórum' },
-  { href: '/contato', label: 'Contato' }
-];
+export { type NavItem, PUBLIC_NAV } from '../lib/site-nav';
 
 export function SiteHeader({
   teamName,

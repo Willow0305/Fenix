@@ -1,9 +1,11 @@
 /**
- * Navegação de volta (DT-122): toda página, menos a inicial de cada área, tem um link
- * "Voltar" para a página de cima, no mesmo lugar (acima do título). O destino segue a
- * hierarquia dos endereços, não o histórico do navegador: funciona também em quem chegou por
- * um link direto, um QR ou uma nova aba.
+ * Navegação de volta (DT-122): toda página tem um link "Voltar" para a página de cima, no
+ * mesmo lugar (acima do título), menos as iniciais de cada área, as do menu principal do site,
+ * o carrinho e Entrar. O destino segue a hierarquia dos endereços, não o histórico do
+ * navegador: funciona também em quem chegou por um link direto, um QR ou uma nova aba.
  */
+import { PUBLIC_NAV } from './site-nav';
+
 export interface BackTarget {
   readonly href: string;
   /** Texto completo do link, por exemplo "Voltar aos atletas". */
@@ -44,8 +46,16 @@ const BACK_LABELS: Readonly<Record<string, string>> = {
   '/admin/seletivas': 'Voltar às seletivas'
 };
 
-/** Páginas iniciais de cada área: não têm para onde voltar. */
-const ROOTS: ReadonlySet<string> = new Set(['/', '/admin']);
+/**
+ * Páginas sem "Voltar": as iniciais de cada área, as do menu principal do site, o carrinho e
+ * Entrar, que já estão a um toque no cabeçalho (pedido do responsável em 2026-12-07).
+ */
+const WITHOUT_BACK: ReadonlySet<string> = new Set([
+  '/admin',
+  ...PUBLIC_NAV.map((item) => item.href),
+  '/loja/carrinho',
+  '/entrar'
+]);
 
 /**
  * Páginas cujo destino não sai do endereço: a própria página mostra o link (`BackLink`) com o
@@ -56,7 +66,6 @@ const ROOTS: ReadonlySet<string> = new Set(['/', '/admin']);
 const OWN_BACK: readonly RegExp[] = [
   /^\/forum\/topicos\/[^/]+$/,
   /^\/parceiros\/servicos\/[^/]+$/,
-  /^\/loja\/carrinho$/,
   /^\/loja\/(?!carrinho$|pedido$)[^/]+$/,
   /^\/imprimir\//,
   /^\/offline$/
@@ -74,6 +83,11 @@ function normalize(pathname: string): string {
   return trimmed === '' ? '/' : trimmed;
 }
 
+/** Página do menu principal, inicial de área, carrinho ou Entrar: sem "Voltar". */
+export function isWithoutBack(pathname: string): boolean {
+  return WITHOUT_BACK.has(normalize(pathname));
+}
+
 /** A página mostra o próprio link de volta (ou não precisa de um). */
 export function hasOwnBackLink(pathname: string): boolean {
   const path = normalize(pathname);
@@ -83,12 +97,12 @@ export function hasOwnBackLink(pathname: string): boolean {
 
 /**
  * Para onde volta a página em `pathname`: sobe pelos segmentos do endereço até a primeira
- * página de destino conhecida. Nulo nas páginas iniciais e nas que mostram o próprio link.
+ * página de destino conhecida. Nulo nas páginas sem "Voltar" e nas que mostram o próprio link.
  */
 export function backTargetFor(pathname: string): BackTarget | null {
   const path = normalize(pathname);
 
-  if (ROOTS.has(path) || hasOwnBackLink(path)) {
+  if (WITHOUT_BACK.has(path) || hasOwnBackLink(path)) {
     return null;
   }
 

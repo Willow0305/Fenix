@@ -57,7 +57,7 @@ Agrupar a navegação reduz uma lista de 28 itens:
 | Formulário | Rótulo visível, obrigatoriedade indicada, ajuda antes do erro, autocomplete apropriado e dados sensíveis sem pré-preenchimento indevido. |
 | Data/hora/dinheiro | Exibe fuso/período quando relevante; data civil não desloca por fuso; moeda é explícita. |
 | Permissão negada | Diferencia autenticação necessária de falta de permissão sem revelar existência de recurso alheio. |
-| Voltar | Toda página, menos o Início e o Painel, tem o link “Voltar” no topo, à esquerda, acima do título, com o destino no texto (“Voltar aos atletas”); o destino é a página de cima na hierarquia, não o histórico do navegador. Quando a página anterior da aba é o próprio destino, volta pelo histórico e mantém filtros e rolagem (`DT-122`). |
+| Voltar | Toda página tem o link “Voltar”, menos o Painel, as páginas do menu principal do site (Início, Sobre, Times, Notícias, Eventos, Loja, Parceiros, Fórum, Contato), o carrinho e Entrar, que já estão no cabeçalho. O link fica no topo, à esquerda, acima do título, com o destino no texto (“Voltar aos atletas”); o destino é a página de cima na hierarquia, não o histórico do navegador. Quando a página anterior da aba é o próprio destino, volta pelo histórico e mantém filtros e rolagem (`DT-122`). |
 
 Os catálogos abaixo herdam esses padrões. “Padrão” na coluna de estados significa carregamento, vazio, erro, sucesso, teclado e responsividade acima, além das particularidades citadas.
 
