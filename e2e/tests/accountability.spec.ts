@@ -45,7 +45,8 @@ test('diretoria emite a prestação de contas e baixa o PDF', async ({ page, req
 
   await page.getByLabel('Código de conferência').fill(code.toLowerCase());
   await page.getByRole('button', { name: 'Conferir' }).click();
-  await expect(page.getByText(/É a versão em vigor\./)).toBeVisible();
+  // O aviso também vai, escondido, para o anunciador do leitor de tela (DT-106): confere o visível.
+  await expect(page.locator('.alert').getByText(/É a versão em vigor\./)).toBeVisible();
   await expectNoHorizontalScroll(page);
   expect(watcher.problems).toEqual([]);
 });
